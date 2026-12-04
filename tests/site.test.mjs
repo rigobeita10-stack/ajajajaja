@@ -89,6 +89,69 @@ const tests = {
     assert.ok(sw <= iw, `scroll horizontal en celular: ${sw}px > ${iw}px`);
     await context.close();
   },
+
+  // Bajar desarma, subir arma: el estado depende solo de la posición del scroll.
+  async bidirectional(browser) {
+    for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+      const { page, context, errors } = await openPage(browser, { viewport });
+      await page.waitForFunction(() => window.ScrollTrigger?.getById("bd-torta-chilena"), null, { timeout: 8000 });
+      const go = (p) => page.evaluate((p) => {
+        const st = window.ScrollTrigger.getById("bd-torta-chilena");
+        const y = st.start + (st.end - st.start) * p;
+        if (window.lenis) window.lenis.scrollTo(y, { immediate: true, force: true });
+        else window.scrollTo(0, y);
+      }, p);
+      const topLayerY = () => page.$eval('#torta-chilena .bd-layer[data-i="0"]', (el) => new DOMMatrix(getComputedStyle(el).transform).m42);
+      const labelOpacity = () => page.$eval('#torta-chilena .bd-label', (el) => Number(getComputedStyle(el).opacity));
+      await go(0); await page.waitForTimeout(1500);
+      assert.ok(Math.abs(await topLayerY()) < 2, `${viewport.width}px: armado al inicio (y=${await topLayerY()})`);
+      assert.ok(await labelOpacity() < 0.05, `${viewport.width}px: etiquetas ocultas al inicio`);
+      await go(0.75); await page.waitForTimeout(1500);
+      const apart = await topLayerY();
+      assert.ok(apart < -25, `${viewport.width}px: la capa de arriba no se separó (y=${apart})`);
+      assert.ok(await labelOpacity() > 0.95, `${viewport.width}px: etiquetas no visibles al desarmarse`);
+      await go(0); await page.waitForTimeout(1500);
+      assert.ok(Math.abs(await topLayerY()) < 2, `${viewport.width}px: no se volvió a armar al subir (y=${await topLayerY()})`);
+      assert.deepEqual(errors, [], `errores en consola:\n${errors.join("\n")}`);
+      await context.close();
+    }
+  },
+
+  async "reduced-motion"(browser) {
+    const { page, context, errors } = await openPage(browser, { reducedMotion: "reduce" });
+    await page.waitForTimeout(500);
+    const state = await page.evaluate(() => ({
+      noMotion: document.documentElement.classList.contains("no-motion"),
+      transforms: [...document.querySelectorAll(".bd-layer")].map((el) => getComputedStyle(el).transform),
+      pinned: document.querySelectorAll(".pin-spacer").length,
+      listVisible: [...document.querySelectorAll(".d-ings")].every((el) => el.offsetParent !== null),
+    }));
+    assert.ok(state.noMotion, "falta html.no-motion");
+    assert.ok(state.transforms.every((t) => t === "none"), `capas movidas: ${state.transforms.join(", ")}`);
+    assert.equal(state.pinned, 0, "no debe fijar secciones sin movimiento");
+    assert.ok(state.listVisible, "la lista de ingredientes debe verse");
+    assert.deepEqual(errors, [], `errores en consola:\n${errors.join("\n")}`);
+    await context.close();
+  },
+
+  async "no-cdn"(browser) {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await context.route(/cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net/, (route) => route.abort());
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(String(e)));
+    await page.goto(PAGE_URL, { waitUntil: "networkidle" });
+    const state = await page.evaluate(() => ({
+      noMotion: document.documentElement.classList.contains("no-motion"),
+      desserts: [...document.querySelectorAll("section.dessert")].filter((s) => s.offsetHeight > 200).length,
+      layersVisible: [...document.querySelectorAll(".bd-layer")].every((el) => getComputedStyle(el).opacity !== "0"),
+    }));
+    assert.deepEqual(errors, [], `errores de script:\n${errors.join("\n")}`);
+    assert.ok(state.noMotion, "sin GSAP debe quedar en modo sin movimiento");
+    assert.equal(state.desserts, 4, "deben verse los 4 postres");
+    assert.ok(state.layersVisible, "las capas deben verse");
+    await context.close();
+  },
 };
 
 async function main() {
