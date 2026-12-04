@@ -87,11 +87,20 @@ def mirror_fill(rgb: np.ndarray, alpha: np.ndarray, cfg: dict, offset):
     ox, oy = offset
     for mf in cfg.get("mirror_fill", []):
         x0, y0, x1, y1 = mf["box"]
-        for y in range(y0, y1):
-            for x in range(x0, x1):
-                sx, sy = 2 * mf["axis_x"] - x, y + mf["dy"]
-                rgb[y - oy, x - ox] = rgb[sy - oy, sx - ox]
-                alpha[y - oy, x - ox] = alpha[sy - oy, sx - ox]
+        ys = np.arange(y0, y1)[:, None]
+        xs = np.arange(x0, x1)[None, :]
+        sx, sy = 2 * mf["axis_x"] - xs, ys + mf["dy"]
+        src_rgb = rgb[sy - oy, sx - ox].astype(np.float32)
+        src_a = alpha[sy - oy, sx - ox]
+        # Borde difuminado hacia el lado interior (x1) y arriba/abajo, para que no se vea el parche.
+        f = mf.get("feather", 0)
+        w = np.ones((y1 - y0, x1 - x0), np.float32)
+        if f:
+            w = w * np.clip((x1 - xs) / f, 0, 1) * np.clip((ys - y0) / f, 0, 1) * np.clip((y1 - ys) / f, 0, 1)
+        dst = rgb[y0 - oy:y1 - oy, x0 - ox:x1 - ox].astype(np.float32)
+        rgb[y0 - oy:y1 - oy, x0 - ox:x1 - ox] = (dst * (1 - w[..., None]) + src_rgb * w[..., None]).astype(np.uint8)
+        da = alpha[y0 - oy:y1 - oy, x0 - ox:x1 - ox]
+        alpha[y0 - oy:y1 - oy, x0 - ox:x1 - ox] = da * (1 - w) + src_a * w
 
 
 def fix_skin(rgb: np.ndarray, from_row: int):

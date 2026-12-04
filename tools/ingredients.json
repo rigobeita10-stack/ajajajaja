@@ -1,0 +1,340 @@
+{
+  "_comment": "Recortes de ingredientes: fuente, caja [x0,y0,x1,y1] en píxeles de la foto, bordes que se desvanecen (px) cuando el objeto sale del encuadre, y retoques. Salida: assets/img/ingredients/<nombre>.webp",
+  "merengue": {
+    "source": "src-photos/ingredients/canva-merengue.jpg",
+    "box": [
+      440,
+      1235,
+      1460,
+      1905
+    ],
+    "label": "Merengue italiano"
+  },
+  "dulce-de-leche": {
+    "source": "src-photos/ingredients/canva-dulce-de-leche.jpg",
+    "box": [
+      440,
+      0,
+      1600,
+      1630
+    ],
+    "fade": {
+      "top": 260
+    },
+    "label": "Dulce de leche"
+  },
+  "galleta": {
+    "source": "src-photos/ingredients/canva-galleta.jpg",
+    "box": [
+      630,
+      570,
+      1750,
+      1630
+    ],
+    "label": "Galleta de masa quebrada",
+    "open": 11
+  },
+  "frosting": {
+    "source": "src-photos/ingredients/canva-frosting.jpg",
+    "box": [
+      200,
+      490,
+      2048,
+      2048
+    ],
+    "fade": {
+      "right": 120
+    },
+    "label": "Frosting de queso crema"
+  },
+  "zanahorias": {
+    "source": "src-photos/ingredients/canva-zanahoria.jpg",
+    "box": [
+      0,
+      1180,
+      720,
+      1900
+    ],
+    "fade": {
+      "left": 140
+    },
+    "label": "Bizcocho de zanahoria especiado"
+  },
+  "bizcocho-zanahoria": {
+    "source": "src-photos/ingredients/canva-zanahoria.jpg",
+    "box": [
+      1395,
+      890,
+      1975,
+      1615
+    ],
+    "label": "Bizcocho de zanahoria especiado"
+  },
+  "canela": {
+    "source": "src-photos/ingredients/canva-zanahoria.jpg",
+    "box": [
+      610,
+      1620,
+      1200,
+      1990
+    ],
+    "label": "Especias"
+  },
+  "pecanas": {
+    "source": "src-photos/ingredients/canva-zanahoria.jpg",
+    "box": [
+      1690,
+      950,
+      1890,
+      1105
+    ],
+    "min_sat": 0.3,
+    "canvas": [
+      600,
+      330
+    ],
+    "compose": [
+      {
+        "at": [
+          150,
+          175
+        ],
+        "rot": -28
+      },
+      {
+        "at": [
+          310,
+          190
+        ],
+        "rot": 34,
+        "flip": true,
+        "scale": 1.08
+      },
+      {
+        "at": [
+          455,
+          150
+        ],
+        "rot": 4,
+        "scale": 0.92
+      }
+    ],
+    "label": "Nueces pecanas",
+    "fill_holes": true
+  },
+  "huevos": {
+    "source": "src-photos/ingredients/pd-huevos.jpg",
+    "box": [
+      340,
+      60,
+      1010,
+      800
+    ],
+    "label": "Huevos",
+    "keep_ellipses": [
+      [
+        622,
+        254,
+        158,
+        165
+      ],
+      [
+        820,
+        468,
+        139,
+        142
+      ],
+      [
+        621,
+        530,
+        127,
+        135
+      ]
+    ]
+  },
+  "leche": {
+    "source": "src-photos/ingredients/pd-leche.jpg",
+    "box": [
+      90,
+      215,
+      600,
+      890
+    ],
+    "label": "Leche",
+    "deblue": true
+  },
+  "leche-condensada": {
+    "source": "src-photos/ingredients/canva-dulce-de-leche.jpg",
+    "box": [
+      440,
+      0,
+      1600,
+      1630
+    ],
+    "fade": {
+      "top": 260
+    },
+    "tone": {
+      "rgb": [
+        247,
+        238,
+        212
+      ],
+      "min_sat": 0.3
+    },
+    "flip": true,
+    "label": "Leche condensada"
+  },
+  "caramelo": {
+    "source": "src-photos/ingredients/canva-dulce-de-leche.jpg",
+    "box": [
+      600,
+      1650,
+      1580,
+      1960
+    ],
+    "label": "Caramelo"
+  },
+  "queso-crema": {
+    "source": "src-photos/ingredients/canva-frosting.jpg",
+    "box": [
+      0,
+      170,
+      500,
+      640
+    ],
+    "keep_polygons": [
+      [
+        [
+          0,
+          290
+        ],
+        [
+          120,
+          240
+        ],
+        [
+          290,
+          192
+        ],
+        [
+          345,
+          190
+        ],
+        [
+          470,
+          245
+        ],
+        [
+          482,
+          262
+        ],
+        [
+          470,
+          380
+        ],
+        [
+          440,
+          410
+        ],
+        [
+          330,
+          470
+        ],
+        [
+          320,
+          480
+        ],
+        [
+          300,
+          505
+        ],
+        [
+          150,
+          560
+        ],
+        [
+          100,
+          598
+        ],
+        [
+          40,
+          612
+        ],
+        [
+          0,
+          612
+        ]
+      ],
+      [
+        [
+          290,
+          520
+        ],
+        [
+          330,
+          465
+        ],
+        [
+          400,
+          458
+        ],
+        [
+          440,
+          478
+        ],
+        [
+          450,
+          530
+        ],
+        [
+          410,
+          570
+        ],
+        [
+          320,
+          575
+        ],
+        [
+          285,
+          560
+        ]
+      ]
+    ],
+    "fade": {
+      "left": 45
+    },
+    "whiten": 0.8,
+    "label": "Queso crema"
+  },
+  "azucar": {
+    "source": "src-photos/ingredients/canva-merengue.jpg",
+    "box": [
+      1400,
+      510,
+      1860,
+      910
+    ],
+    "label": "Azúcar"
+  },
+  "crema": {
+    "source": "src-photos/ingredients/pd-crema.jpg",
+    "box": [
+      255,
+      255,
+      1830,
+      1445
+    ],
+    "label": "Crema"
+  },
+  "mermelada": {
+    "source": "src-photos/ingredients/pd-mermelada.jpg",
+    "box": [
+      120,
+      215,
+      405,
+      625
+    ],
+    "label": "Mermelada artesanal"
+  }
+}

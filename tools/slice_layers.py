@@ -26,8 +26,51 @@ def boundary(cfg: dict, to: dict, width: int, offset) -> np.ndarray:
     return to["yc"] - to["sag"] * t**2 - oy
 
 
+def polygon_share(poly, size, offset, grow=0.0) -> np.ndarray:
+    """Fracción 0..1 de cada píxel dentro de un polígono (coordenadas de la foto)."""
+    from PIL import ImageDraw, ImageFilter
+
+    ox, oy = offset
+    m = Image.new("L", size, 0)
+    ImageDraw.Draw(m).polygon([(x - ox, y - oy) for x, y in poly], fill=255)
+    if grow:
+        m = m.filter(ImageFilter.MaxFilter(int(grow) * 2 + 1))
+    return np.asarray(m.filter(ImageFilter.GaussianBlur(0.8)), np.float32) / 255.0
+
+
+def slice_faces(slug: str, cfg: dict):
+    """Porciones (cuñas): cada capa es una cara del postre definida por un polígono.
+
+    La primera cara se dibuja con 2 px de más hacia la siguiente para tapar la costura;
+    la última es el resto del postre.
+    """
+    meta = json.loads((OUT / slug / "meta.json").read_text())
+    whole = Image.open(OUT / slug / "whole.webp").convert("RGBA")
+    arr = np.asarray(whole).astype(np.float32)
+    taken = np.zeros(arr.shape[:2], np.float32)
+    for old in (OUT / slug).glob("layer-*.webp"):
+        old.unlink()
+    faces = cfg["faces"]
+    for i, face in enumerate(faces):
+        if "polygon" in face:
+            share = polygon_share(face["polygon"], whole.size, meta["offset"], grow=2)
+            exact = polygon_share(face["polygon"], whole.size, meta["offset"])
+            share = np.clip(share - taken, 0, 1)
+            taken = np.clip(taken + exact, 0, 1)
+        else:
+            share = np.clip(1 - taken, 0, 1)
+        out = arr.copy()
+        out[..., 3] = arr[..., 3] * share
+        Image.fromarray(out.round().astype(np.uint8), "RGBA").save(
+            OUT / slug / f"layer-{i + 1}.webp", "WEBP", quality=86, method=6
+        )
+    print("ok", slug, len(faces), "caras")
+
+
 def slice_dessert(slug: str):
     cfg = CONFIG[slug]
+    if "faces" in cfg:
+        return slice_faces(slug, cfg)
     meta = json.loads((OUT / slug / "meta.json").read_text())
     whole = Image.open(OUT / slug / "whole.webp").convert("RGBA")
     arr = np.asarray(whole).astype(np.float32)
@@ -58,5 +101,5 @@ def slice_dessert(slug: str):
 
 
 if __name__ == "__main__":
-    for s in sys.argv[1:] or [k for k, v in CONFIG.items() if "layers" in v]:
+    for s in sys.argv[1:] or [k for k, v in CONFIG.items() if "layers" in v or "faces" in v]:
         slice_dessert(s)
