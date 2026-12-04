@@ -1,0 +1,24 @@
+{
+  "title": "La historia de Gasotica",
+  "voice": "es-CR-JuanNeural",
+  "rate": "+15%",
+  "lead": 0.3,
+  "gap": 0.18,
+  "outro": 1.5,
+  "lines": [
+    "¿Sabías que Gasotica, en la Zona Sur de Costa Rica, empezó con solo dos islas de gasolina?",
+    "Todo arrancó en los años setenta: dos dispensadores, un terreno pequeño y unos cuatro empleados.",
+    "En el dos mil uno, la familia Fonseca Molina la compró y decidió apostar en grande.",
+    "Triplicaron el espacio, estrenaron techo y pusieron cinco islas con tecnología de punta.",
+    "Después llegaron el taller, las llantas, el cambio de aceite, los repuestos y hasta una soda.",
+    "Hoy, solo en San Isidro, trabajan cuarenta personas.",
+    "Y ya son tres estaciones: San Isidro, Fonseca Hermanos y Brunca.",
+    "Un cliente lo resume así: después de diez años, se siente de la familia.",
+    "De dos islas a tres estaciones. Eso es Gasotica. ¿Ya la conocías?"
+  ],
+  "sources": [
+    "https://grupogasotica.com/quienes-somos/",
+    "https://grupogasotica.com/",
+    "https://grupogasotica.com/contacto/"
+  ]
+}
