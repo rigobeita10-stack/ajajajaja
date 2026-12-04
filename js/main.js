@@ -1,4 +1,4 @@
-// Brunette Pastry: enlaces de pedido y galería. La animación vive en js/breakdown.js.
+// Brunette Pastry: enlaces de pedido y galería. El scroll suave y el hero viven en js/scroll.js.
 {
   const WA_NUMBER = "50663431965";
 

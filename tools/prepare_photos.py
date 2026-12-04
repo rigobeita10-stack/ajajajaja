@@ -2,7 +2,7 @@
 
 - Logos: versión WebP y un wordmark crema con transparencia.
 - Galería: fotos originales orientadas (EXIF) y livianas.
-- Recortes: cada postre sin fondo ni mano (rembg + máscara de forma definida en layers.json).
+- Recortes: cada postre sin fondo ni mano (rembg + máscara de forma definida en desserts.json).
 
 Uso: python3 tools/prepare_photos.py [slug ...]
 """
@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "img"
-CONFIG = json.loads((ROOT / "tools" / "layers.json").read_text())
+CONFIG = json.loads((ROOT / "tools" / "desserts.json").read_text())
 
 _session = None
 
@@ -143,8 +143,6 @@ def prepare_cutout(slug: str, cfg: dict):
     box = (max(bx0 - pad, 0), max(by0 - pad, 0), min(bx1 + pad, im.width), min(by1 + pad, im.height))
     im = im.crop(box)
     save_webp(im, OUT / slug / "whole.webp", 86)
-    meta = {"offset": [x0 + box[0], y0 + box[1]], "size": list(im.size)}
-    (OUT / slug / "meta.json").write_text(json.dumps(meta))
 
 
 def main(slugs):

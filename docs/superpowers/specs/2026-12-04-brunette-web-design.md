@@ -117,3 +117,13 @@ La dueña vio la prueba (capas que se separan con etiquetas) y dijo que no era l
   mermelada son fotos de dominio público (CC0); la leche condensada es el frasco de dulce de leche
   recoloreado y el queso crema es el bloque de mantequilla blanqueado. Fuentes en
   `src-photos/ingredients/FUENTES.md`. Si la dueña quiere, se cambian por fotos propias sin tocar el código.
+
+### Cambio: solo fotos (2026-12-04)
+
+- A la dueña no le gustó el efecto de armar y desarmar. Cada sección muestra ahora solo la foto
+  recortada del postre entero (`assets/img/<postre>/whole.webp`), quieta, en un halo cálido con su
+  sombra. No se fijan secciones al hacer scroll. Quedan el scroll suave (Lenis) y el leve movimiento
+  del hero (`js/scroll.js`).
+- Se borraron las imágenes de ingredientes, las capas cortadas, sus fuentes y las herramientas
+  `prepare_ingredients.py` y `slice_layers.py`. La configuración de los recortes pasó a
+  `tools/desserts.json`. Todo sigue en el historial de git (commit 7166be5) si se quiere recuperar.
