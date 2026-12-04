@@ -89,3 +89,16 @@ Instagram: @brunette_pastrycr.
 ## Primer entregable
 
 Una prueba de la Torta chilena con el efecto completo, para validar la sensación antes de hacer el resto.
+
+## Revisión 2026-12-04 (después de ver la prueba)
+
+La dueña vio la prueba (capas que se separan con etiquetas) y dijo que no era lo que quería:
+"Usa imágenes animadas que se incorporen y creen el postre final". Nuevo comportamiento:
+
+- **Al bajar:** fotos realistas de los ingredientes entran desde los lados, giran y caen hacia el
+  centro; al llegar se "funden" en su capa, y las capas reales del postre se apilan de abajo hacia
+  arriba hasta formar el postre terminado. Al final aparecen nombre, precio y botón de pedido.
+- **Al subir:** el mismo camino al revés: el postre se separa y los ingredientes vuelven a salir.
+- Los ingredientes son fotos generadas en el Canva de la dueña, recortadas sin fondo; las capas
+  del postre siguen siendo sus fotos reales.
+- Las etiquetas con líneas doradas se mantienen, pero acompañan a cada ingrediente en vuelo.
