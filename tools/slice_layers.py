@@ -42,8 +42,13 @@ def slice_dessert(slug: str):
 
     for old in (OUT / slug).glob("layer-*.webp"):
         old.unlink()
+    # Cada capa se extiende 1,5 px bajo su límite: armadas, el traslape tapa la costura que
+    # deja sumar dos bordes semitransparentes; separadas, no se nota.
+    grown = [np.zeros((h, w), np.float32)] + [
+        np.clip(boundary(cfg, to, w, meta["offset"])[None, :] - ys + 2.0, 0, 1) for to in limits
+    ] + [np.ones((h, w), np.float32)]
     for i, layer in enumerate(cfg["layers"]):
-        share = edges[i + 1] - edges[i]
+        share = np.clip(grown[i + 1] - edges[i], 0, 1)
         out = arr.copy()
         out[..., 3] = arr[..., 3] * share
         Image.fromarray(out.round().astype(np.uint8), "RGBA").save(
@@ -53,5 +58,5 @@ def slice_dessert(slug: str):
 
 
 if __name__ == "__main__":
-    for s in sys.argv[1:] or list(CONFIG.keys()):
+    for s in sys.argv[1:] or [k for k, v in CONFIG.items() if "layers" in v]:
         slice_dessert(s)

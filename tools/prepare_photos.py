@@ -143,7 +143,8 @@ def main(slugs):
     for slug in slugs:
         cfg = CONFIG[slug]
         prepare_gallery(slug, cfg)
-        prepare_cutout(slug, cfg)
+        if "keep" in cfg:  # sin forma definida todavía: solo foto de galería
+            prepare_cutout(slug, cfg)
         print("ok", slug)
 
 

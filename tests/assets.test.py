@@ -85,8 +85,10 @@ if __name__ == "__main__":
         print("FAIL: falta tools/layers.json")
         sys.exit(1)
     test_logos()
+    layers = json.loads((ROOT / "tools" / "layers.json").read_text())
     for slug in dessert_slugs():
-        test_dessert_layers(slug)
+        if "keep" in layers[slug]:
+            test_dessert_layers(slug)
     test_photos()
     if failures:
         print("FAIL")

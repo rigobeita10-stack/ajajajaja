@@ -113,5 +113,14 @@
     "layer_cx": 918,
     "layer_hw": 480,
     "skin_fix_below": 1500
+  },
+  "pastel-zanahoria": {
+    "source": "src-photos/pastel-zanahoria.jpg"
+  },
+  "flan": {
+    "source": "src-photos/flan.jpg"
+  },
+  "tarta-vasca": {
+    "source": "src-photos/tarta-vasca.jpg"
   }
 }
