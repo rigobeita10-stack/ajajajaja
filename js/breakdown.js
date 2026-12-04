@@ -1,6 +1,7 @@
-// Efecto "breakdown": cada postre se separa en sus capas al bajar y se arma al subir.
-// La línea de tiempo va atada a la posición del scroll (scrub), así que el estado nunca depende
-// de la dirección ni de la velocidad: solo de dónde está la página.
+// Efecto "breakdown": al bajar, los ingredientes vuelan al escenario, se funden y cada capa real
+// del postre cae en su lugar hasta formarlo; al subir, el postre se separa y los ingredientes
+// vuelven a su sitio. La línea de tiempo va atada a la posición del scroll (scrub), así que el
+// estado depende solo de dónde está la página, no de la dirección ni de la velocidad.
 {
   const html = document.documentElement;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -36,60 +37,107 @@
     gsap.to(".hero-dessert", { yPercent: -10, scale: 1.05, ease: "none", scrollTrigger: heroScroll });
     gsap.to(".mega", { yPercent: 16, opacity: 0.3, ease: "none", scrollTrigger: { ...heroScroll } });
 
+    const FLIGHT = 0.7; // duración del vuelo de cada ingrediente (unidades de la línea de tiempo)
+    const STAGGER = 0.18; // separación entre ingredientes del mismo paso
+    const norm = (s) => s.replace(/\s+/g, " ").trim().toLowerCase();
+
     for (const section of document.querySelectorAll("[data-breakdown]")) {
       const stage = section.querySelector(".bd-stage");
       const layers = [...section.querySelectorAll(".bd-layer")];
+      const items = [...section.querySelectorAll(".bd-ing")];
       if (!stage || !layers.length) continue;
 
-      const labels = [...section.querySelectorAll(".bd-label")];
-      const ingredients = [...section.querySelectorAll(".bd-ingredient")];
       const shadow = section.querySelector(".bd-shadow");
-      const middle = (layers.length - 1) / 2;
-      // Separación vertical de cada capa respecto del centro, proporcional al tamaño del postre.
-      const offset = (i) => (i - middle) * stage.offsetHeight * (isPhone() ? 0.13 : 0.16);
-      const drift = (i) => (i % 2 ? 1 : -1) * stage.offsetWidth * 0.012;
-      const tilt = (i) => (i % 2 ? 1.4 : -1.4) * (i === 0 ? 0.4 : 1);
+      const hint = section.querySelector(".bd-hint");
+      const chips = [...section.querySelectorAll(".d-ings li")];
+      const stepOf = (el) => Number(el.dataset.step || 1);
+      const steps = [...new Set([...layers, ...items].map(stepOf))].sort((a, b) => a - b);
 
-      gsap.set(labels, { opacity: 0 });
-
-      const tl = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: {
-          id: `bd-${section.dataset.breakdown}`,
-          trigger: section,
-          start: "top top",
-          end: () => `+=${window.innerHeight * (isPhone() ? 1.1 : 1.4)}`,
-          pin: true,
-          scrub: 0.6,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        },
+      // Medidas en px del escenario, recalculadas en cada refresh (cambio de tamaño de ventana).
+      // El centro de cada ingrediente es su left/top: se centra con xPercent/yPercent -50.
+      const W = () => stage.offsetWidth;
+      const H = () => stage.offsetHeight;
+      const toward = (el, px, py) => ({
+        x: () => (W() * px) / 100 - el.offsetLeft,
+        y: () => (H() * py) / 100 - el.offsetTop,
       });
 
-      const OPEN = 0.12; // un respiro con el postre entero antes de abrirlo
-      tl.to({}, { duration: OPEN });
-      layers.forEach((el, i) => {
-        tl.to(el, { y: () => offset(i), x: () => drift(i), rotation: tilt(i), duration: 0.5, ease: "power2.inOut" }, OPEN);
+      gsap.set(items, {
+        xPercent: -50, yPercent: -50, transformOrigin: "50% 50%",
+        rotation: (i, el) => Number(el.dataset.r || 0),
       });
-      if (shadow) tl.to(shadow, { y: () => offset(layers.length - 1), scaleX: 1.3, opacity: 0.55, duration: 0.5, ease: "power2.inOut" }, OPEN);
-      labels.forEach((el, k) => {
-        const i = Number(el.dataset.for);
-        tl.to(el, { y: () => offset(i), duration: 0.5, ease: "power2.inOut" }, OPEN);
-        tl.to(el, { opacity: 1, duration: 0.14 }, 0.48 + k * 0.04);
+      gsap.set(chips, { opacity: 0.42 });
+      // Las etiquetas se leen derechas aunque el ingrediente esté girado.
+      for (const el of items) {
+        const cap = el.querySelector("figcaption");
+        if (cap) gsap.set(cap, { rotation: -Number(el.dataset.r || 0), transformOrigin: "50% 0" });
+      }
+
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
+      if (hint) tl.to(hint, { opacity: 0, duration: 0.12 }, 0.02);
+
+      let t = 0.15; // un respiro con los ingredientes a la vista antes de que vuelen
+      for (const step of steps) {
+        const flying = items.filter((el) => stepOf(el) === step);
+        const landing = layers.filter((el) => stepOf(el) === step);
+        let done = t;
+
+        flying.forEach((el, k) => {
+          const at = t + k * STAGGER;
+          const cap = el.querySelector("figcaption");
+          if (cap) tl.to(cap, { opacity: 0, duration: 0.14 }, at);
+          if (el.dataset.side) {
+            // Acompañamiento (p. ej. la mermelada): llega junto al postre y se queda a la vista.
+            const [sx, sy, sw, sr] = el.dataset.side.split(/\s+/).map(Number);
+            const w = parseFloat(el.style.getPropertyValue("--w")) || sw;
+            tl.to(el, { ...toward(el, sx, sy), rotation: sr, scale: sw / w, duration: FLIGHT, ease: "power2.inOut" }, at);
+            if (cap) {
+              tl.set(cap, { rotation: -sr }, at + FLIGHT - 0.1);
+              tl.to(cap, { opacity: 1, duration: 0.16 }, at + FLIGHT - 0.1);
+            }
+          } else {
+            const ty = Number(el.dataset.ty || 55);
+            tl.to(el, { ...toward(el, 50, ty), rotation: 0, scale: 0.2, duration: FLIGHT, ease: "power2.in" }, at);
+            tl.to(el, { opacity: 0, duration: 0.2, ease: "power1.in" }, at + FLIGHT - 0.2);
+          }
+          const chip = cap && chips.find((li) => norm(li.textContent) === norm(cap.textContent));
+          if (chip) tl.to(chip, { opacity: 1, duration: 0.16 }, at + FLIGHT - 0.12);
+          done = Math.max(done, at + FLIGHT);
+        });
+
+        if (landing.length) {
+          // Un destello cálido donde se funden los ingredientes, y la capa cae en su lugar.
+          const ty = Number(flying.find((el) => el.dataset.ty)?.dataset.ty || 55);
+          const glow = document.createElement("div");
+          glow.className = "bd-glow";
+          glow.style.top = `${ty}%`;
+          stage.appendChild(glow);
+          tl.fromTo(glow, { opacity: 0, scale: 0.35 }, { opacity: 0.95, scale: 1.15, duration: 0.22, ease: "power1.out" }, done - 0.18);
+          tl.to(glow, { opacity: 0, scale: 1.45, duration: 0.3, ease: "power1.in" }, done + 0.04);
+          landing.forEach((el, k) => {
+            tl.fromTo(el,
+              { opacity: 0, y: () => -H() * 0.14, scale: 1.04 },
+              { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "power2.out", immediateRender: true },
+              done - 0.12 + k * 0.12);
+          });
+          if (shadow && step === steps[0]) tl.fromTo(shadow, { opacity: 0 }, { opacity: 1, duration: 0.4 }, done - 0.12);
+          done += 0.12 * (landing.length - 1) + 0.45;
+        }
+        t = done + 0.22;
+      }
+      tl.to({}, { duration: 0.35 }); // el postre queda armado un momento antes de seguir
+
+      ScrollTrigger.create({
+        id: `bd-${section.dataset.breakdown}`,
+        trigger: section,
+        start: "top top",
+        end: () => `+=${window.innerHeight * tl.duration() * (isPhone() ? 0.42 : 0.5)}`,
+        pin: true,
+        scrub: 0.6,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        animation: tl,
       });
-      ingredients.forEach((el, k) => {
-        const d = el.dataset;
-        tl.fromTo(el,
-          { opacity: 0, scale: 0.35, xPercent: 0, yPercent: 0, rotation: 0 },
-          {
-            opacity: 1, scale: Number(d.s || 1), rotation: Number(d.r || 0),
-            x: () => stage.offsetWidth * Number(d.x) / 100,
-            y: () => stage.offsetHeight * Number(d.y) / 100,
-            duration: 0.5, ease: "power3.out",
-          },
-          OPEN + 0.08 + k * 0.04);
-      });
-      tl.to({}, { duration: 0.25 }); // el postre queda abierto un momento antes de seguir
     }
 
     // Las imágenes cambian la altura de las secciones: recalcular cuando terminan de cargar.

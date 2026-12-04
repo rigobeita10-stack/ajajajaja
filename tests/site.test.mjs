@@ -59,6 +59,14 @@ const tests = {
         assert.ok(norm(s.text).includes(norm(ing)), `#${d.slug}: falta el ingrediente "${ing}"`);
       }
     }
+    for (const d of DESSERTS) {
+      const caps = await page.$$eval(`#${d.slug} .bd-ing figcaption`, (els) => els.map((e) => e.textContent));
+      for (const ing of d.ingredients) {
+        assert.ok(caps.some((c) => norm(c) === norm(ing)), `#${d.slug}: falta la imagen animada de "${ing}"`);
+      }
+      const layers = await page.$$eval(`#${d.slug} .bd-layer`, (els) => els.length);
+      assert.ok(layers >= 2, `#${d.slug}: el postre necesita ≥2 capas (hay ${layers})`);
+    }
     const links = await page.$$eval("a.wa", (els) => els.map((a) => ({
       href: a.href, item: a.dataset.item || "", icon: !!a.querySelector("svg.wa-icon"),
     })));
@@ -90,28 +98,49 @@ const tests = {
     await context.close();
   },
 
-  // Bajar desarma, subir arma: el estado depende solo de la posición del scroll.
+  // Bajar arma el postre con sus ingredientes; subir lo vuelve a separar.
+  // El estado depende solo de la posición del scroll, en los cuatro postres.
   async bidirectional(browser) {
     for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
       const { page, context, errors } = await openPage(browser, { viewport });
-      await page.waitForFunction(() => window.ScrollTrigger?.getById("bd-torta-chilena"), null, { timeout: 8000 });
-      const go = (p) => page.evaluate((p) => {
-        const st = window.ScrollTrigger.getById("bd-torta-chilena");
-        const y = st.start + (st.end - st.start) * p;
-        if (window.lenis) window.lenis.scrollTo(y, { immediate: true, force: true });
-        else window.scrollTo(0, y);
-      }, p);
-      const topLayerY = () => page.$eval('#torta-chilena .bd-layer[data-i="0"]', (el) => new DOMMatrix(getComputedStyle(el).transform).m42);
-      const labelOpacity = () => page.$eval('#torta-chilena .bd-label', (el) => Number(getComputedStyle(el).opacity));
-      await go(0); await page.waitForTimeout(1500);
-      assert.ok(Math.abs(await topLayerY()) < 2, `${viewport.width}px: armado al inicio (y=${await topLayerY()})`);
-      assert.ok(await labelOpacity() < 0.05, `${viewport.width}px: etiquetas ocultas al inicio`);
-      await go(0.75); await page.waitForTimeout(1500);
-      const apart = await topLayerY();
-      assert.ok(apart < -25, `${viewport.width}px: la capa de arriba no se separó (y=${apart})`);
-      assert.ok(await labelOpacity() > 0.95, `${viewport.width}px: etiquetas no visibles al desarmarse`);
-      await go(0); await page.waitForTimeout(1500);
-      assert.ok(Math.abs(await topLayerY()) < 2, `${viewport.width}px: no se volvió a armar al subir (y=${await topLayerY()})`);
+      await page.waitForFunction(() => window.ScrollTrigger?.getById("bd-tarta-vasca"), null, { timeout: 8000 });
+      for (const d of DESSERTS) {
+        const go = (p) => page.evaluate(({ slug, p }) => {
+          const st = window.ScrollTrigger.getById(`bd-${slug}`);
+          const y = st.start + (st.end - st.start) * p;
+          if (window.lenis) window.lenis.scrollTo(y, { immediate: true, force: true });
+          else window.scrollTo(0, y);
+        }, { slug: d.slug, p });
+        const state = () => page.evaluate((slug) => {
+          const sec = document.getElementById(slug);
+          const op = (el) => Number(getComputedStyle(el).opacity);
+          const ty = (el) => new DOMMatrix(getComputedStyle(el).transform).m42;
+          const layers = [...sec.querySelectorAll(".bd-layer")];
+          const flying = [...sec.querySelectorAll(".bd-ing:not([data-side])")];
+          return {
+            layerOp: layers.map(op),
+            layerY: layers.map(ty),
+            ingOp: flying.map(op),
+            sideOp: [...sec.querySelectorAll(".bd-ing[data-side]")].map(op),
+          };
+        }, d.slug);
+        const tag = `${viewport.width}px ${d.slug}`;
+        await go(0); await page.waitForTimeout(1200);
+        let s = await state();
+        assert.ok(s.layerOp.every((o) => o < 0.05), `${tag}: al inicio el postre no debe estar armado (${s.layerOp})`);
+        assert.ok(s.ingOp.length + s.sideOp.length >= d.ingredients.length, `${tag}: faltan ingredientes animados`);
+        assert.ok(s.ingOp.every((o) => o > 0.95), `${tag}: al inicio deben verse los ingredientes (${s.ingOp})`);
+        await go(1); await page.waitForTimeout(1200);
+        s = await state();
+        assert.ok(s.layerOp.every((o) => o > 0.95), `${tag}: al final el postre debe estar armado (${s.layerOp})`);
+        assert.ok(s.layerY.every((y) => Math.abs(y) < 2), `${tag}: capas fuera de lugar al final (${s.layerY})`);
+        assert.ok(s.ingOp.every((o) => o < 0.05), `${tag}: los ingredientes deben fundirse en el postre (${s.ingOp})`);
+        assert.ok(s.sideOp.every((o) => o > 0.95), `${tag}: el acompañamiento debe quedar a la vista`);
+        await go(0); await page.waitForTimeout(1200);
+        s = await state();
+        assert.ok(s.layerOp.every((o) => o < 0.05), `${tag}: al subir el postre debe separarse otra vez (${s.layerOp})`);
+        assert.ok(s.ingOp.every((o) => o > 0.95), `${tag}: al subir deben volver los ingredientes (${s.ingOp})`);
+      }
       assert.deepEqual(errors, [], `errores en consola:\n${errors.join("\n")}`);
       await context.close();
     }
@@ -123,12 +152,16 @@ const tests = {
     const state = await page.evaluate(() => ({
       noMotion: document.documentElement.classList.contains("no-motion"),
       transforms: [...document.querySelectorAll(".bd-layer")].map((el) => getComputedStyle(el).transform),
+      layersVisible: [...document.querySelectorAll(".bd-layer")].every((el) => getComputedStyle(el).opacity === "1"),
+      flyingShown: [...document.querySelectorAll(".bd-ing:not([data-side])")].filter((el) => el.offsetParent !== null).length,
       pinned: document.querySelectorAll(".pin-spacer").length,
       listVisible: [...document.querySelectorAll(".d-ings")].every((el) => el.offsetParent !== null),
     }));
     assert.ok(state.noMotion, "falta html.no-motion");
     assert.ok(state.transforms.every((t) => t === "none"), `capas movidas: ${state.transforms.join(", ")}`);
     assert.equal(state.pinned, 0, "no debe fijar secciones sin movimiento");
+    assert.ok(state.layersVisible, "sin movimiento los postres deben verse armados");
+    assert.equal(state.flyingShown, 0, "sin movimiento no se muestran los ingredientes sueltos");
     assert.ok(state.listVisible, "la lista de ingredientes debe verse");
     assert.deepEqual(errors, [], `errores en consola:\n${errors.join("\n")}`);
     await context.close();

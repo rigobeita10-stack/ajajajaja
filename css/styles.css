@@ -1,11 +1,12 @@
 /* VOICE   occasion: a patisserie's night window, warm and elegant, few hues, lots of air
-   IDEA    a pastry anatomy plate: each real dessert lifts apart layer by layer, gold leader
-           lines name what it is made of (the logo's dots and rules become the linework)
+   IDEA    a pastry anatomy plate in motion: the ingredients wait around an empty stage, then fly in
+           and melt into the real dessert layer by layer; gold ticks name each one (the logo's
+           dots and rules become the linework)
    PICTURE the owner's real desserts, cut out and floating in a spotlight, in front of giant type
    COLOUR  espresso ground (from the logo), cream-peach ink, caramel gold accent, cocoa surfaces
    TYPE    Playfair Display (the logo's high-contrast serif) + Montserrat (the logo's "PASTRY")
    LAYOUT  laptop: centred poster hero, then pinned two-column dessert scenes (text left, stage
-           right with labels); phone: stage on top, text under it, one column */
+           right ringed by its ingredients); phone: stage on top, text under it, one column */
 
 :root {
   color-scheme: dark;
@@ -89,19 +90,30 @@ h1, h2, h3, p, ul, ol, figure { margin: 0; }
 .d-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin-top: 28px; }
 .price { font: 700 40px/1 var(--serif); color: var(--gold); white-space: nowrap; }
 
-.bd-zone { position: relative; display: grid; justify-items: start; padding-right: clamp(150px, 19vw, 260px); }
-.bd-stage { position: relative; width: 100%; max-width: 560px; aspect-ratio: var(--ar, 1); justify-self: center; }
-.bd-layer { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
+/* Escena: el postre se arma en el escenario; sus ingredientes esperan alrededor */
+.bd-zone { position: relative; display: grid; padding-block: 6vh; --spread: 1; --isize: 1.18; }
+.bd-zone::before { content: ""; position: absolute; left: 50%; top: 50%; width: min(760px, 100%); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(217, 185, 138, 0.13), rgba(217, 185, 138, 0.04) 55%, rgba(217, 185, 138, 0)); }
+.bd-stage { position: relative; width: 100%; max-width: 460px; aspect-ratio: var(--ar, 1); justify-self: center; }
+.bd-layer { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; will-change: transform, opacity; }
 .bd-shadow { position: absolute; left: 12%; right: 12%; bottom: -6%; height: 14%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0)); }
-.bd-label { position: absolute; top: var(--y); left: 84%; display: flex; align-items: center; gap: 12px; translate: 0 -50%; pointer-events: none; }
-.js-motion .bd-label { opacity: 0; }
-.bd-ingredient { position: absolute; left: 50%; top: 50%; width: 30%; height: auto; margin: -15% 0 0 -15%; opacity: 0; pointer-events: none; }
-.no-motion .bd-ingredient { display: none; }
-.bd-label::before { content: ""; flex: none; width: clamp(36px, 7vw, 110px); height: 1px; background: linear-gradient(90deg, var(--gold), var(--gold-deep)); transform-origin: left center; }
-.bd-label::after { content: ""; position: absolute; left: -3px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: var(--gold); }
-.bd-label span { font: 400 italic clamp(17px, 1.6vw, 22px)/1.15 var(--serif); color: var(--cream); width: max-content; max-width: 10em; }
-.bd-photo { width: 100%; max-width: 440px; justify-self: center; aspect-ratio: 3 / 4; border-radius: 220px 220px 24px 24px; overflow: hidden; border: 1px solid var(--line); }
-.bd-photo img { width: 100%; height: 100%; object-fit: cover; }
+.bd-glow { position: absolute; left: 50%; width: 70%; aspect-ratio: 1; margin-left: -35%; border-radius: 50%; translate: 0 -50%; z-index: 2; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgba(255, 236, 205, 0.75), rgba(217, 185, 138, 0.28) 45%, rgba(217, 185, 138, 0)); }
+.bd-ing { position: absolute; z-index: 3; margin: 0; pointer-events: none; will-change: transform, opacity;
+  left: calc(50% + (var(--x) - 50) * var(--spread) * 1%); top: calc(50% + (var(--y) - 50) * var(--spread) * 1%); width: calc(var(--w) * var(--isize) * 1%); }
+.bd-ing img { width: 100%; height: auto; filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.5)); }
+.bd-ing figcaption { position: absolute; left: 50%; top: 100%; translate: -50% 0; padding-top: 16px; width: max-content; max-width: 10em; text-align: center;
+  font: 400 italic clamp(15px, 1.4vw, 19px)/1.15 var(--serif); color: var(--cream); text-wrap: balance; }
+.bd-ing figcaption::before { content: ""; position: absolute; left: 50%; top: 0; width: 1px; height: 11px; background: linear-gradient(var(--gold-deep), var(--gold)); }
+.bd-ing figcaption::after { content: ""; position: absolute; left: 50%; top: 10px; width: 5px; height: 5px; margin-left: -2px; border-radius: 50%; background: var(--gold); }
+.bd-hint { position: absolute; left: 50%; top: 50%; translate: -50% -50%; margin: 0; z-index: 0; padding: 10px 18px; border: 1px dashed var(--line); border-radius: 999px; width: max-content;
+  font: 500 12px/1 var(--sans); letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-soft); }
+.bd-hint::after { content: " ↓"; letter-spacing: 0; }
+/* Antes de que arranque el script, el postre no se muestra armado (evita un parpadeo) */
+.js-motion .bd-layer, .js-motion .bd-shadow { opacity: 0; }
+/* Sin movimiento: postre armado, sin ingredientes sueltos */
+.no-motion .bd-ing, .no-motion .bd-hint, .no-motion .bd-glow { display: none; }
+.motion .d-ings li { transition: none; }
 
 /* Sin movimiento (preferencia del sistema o sin GSAP): postres armados, etiquetas visibles */
 .no-motion .ticker-track { animation: none; }
@@ -160,9 +172,8 @@ html.lenis, html.lenis body { height: auto; }
   .nav-links { display: none; }
   .nav .btn-sm { margin-left: auto; }
   .d-wrap { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .bd-zone { order: -1; padding-right: 42%; }
-  .bd-stage { justify-self: start; max-width: 420px; }
-  .bd-photo { max-width: 300px; justify-self: start; }
+  .bd-zone { order: -1; --spread: 0.86; --isize: 1.1; }
+  .bd-stage { max-width: 360px; width: 58%; }
   .step-list { grid-template-columns: minmax(0, 1fr); }
   .menu-intro { grid-template-columns: minmax(0, 1fr); }
 }
@@ -172,16 +183,17 @@ html.lenis, html.lenis body { height: auto; }
   .hero-dessert { width: 74%; top: 44%; }
   .hero-foot { flex-direction: column; align-items: flex-start; }
   .dessert { padding-top: 76px; padding-bottom: 24px; }
-  .bd-zone { padding-right: 36%; }
-  .bd-label { left: 82%; gap: 8px; }
-  .bd-label::before { width: 22px; }
-  .bd-label span { font-size: 14px; max-width: 8.5em; }
+  .bd-zone { --spread: 0.82; --isize: 1.16; padding-block: 50px 46px; }
+  .bd-stage { width: 57%; }
+  .bd-hint { display: none; }
+  .bd-ing figcaption { font-size: 13px; padding-top: 12px; max-width: 8em; }
+  .bd-ing figcaption::before { height: 8px; }
+  .bd-ing figcaption::after { top: 7px; }
   .d-text h3 { font-size: 36px; }
   .d-desc { font-size: 15px; margin-top: 10px; }
   .d-buy { margin-top: 18px; }
   .price { font-size: 32px; }
   .motion .d-ings { display: none; }
-  .motion .bd-zone { padding-block: 34px; }
   .step-list li { padding: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {

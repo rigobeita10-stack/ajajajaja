@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&display=swap">
 <link rel="stylesheet" href="css/styles.css">
-<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("js-motion")</script>
+<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches){var c=document.documentElement.classList;c.add("js-motion");setTimeout(function(){if(c.contains("js-motion")){c.remove("js-motion");c.add("no-motion")}},5000)}</script>
 <link rel="preload" as="image" href="assets/img/torta-chilena/whole.webp">
 </head>
 <body>
@@ -43,7 +43,7 @@
     <img class="hero-dessert" src="assets/img/torta-chilena/whole.webp" width="974" height="888" alt="Torta chilena de Brunette Pastry con merengue italiano tostado, en su vaso">
     </div>
     <div class="hero-foot">
-      <p>Postres artesanales en porción individual. Mientras bajas, cada uno se desarma para mostrarte lo que lleva por dentro.</p>
+      <p>Postres artesanales en porción individual. Mientras bajas, sus ingredientes se juntan capa por capa hasta formar cada postre.</p>
       <div class="actions">
         <a class="btn btn-ghost" href="#menu">Ver el menú</a>
         <a class="wa btn" href="https://wa.me/50663431965?text=Hola%20Brunette%20Pastry%2C%20quiero%20hacer%20un%20pedido." target="_blank" rel="noopener"><svg class="wa-icon" aria-hidden="true"><use href="#i-wa"/></svg><span>Pedir por WhatsApp</span></a>
@@ -60,7 +60,7 @@
 
   <section class="band menu-intro" id="menu">
     <h2 class="outline-title"><span>El</span> <span class="o">menú</span></h2>
-    <p>Cuatro postres, cada uno en su envase listo para llevar. Sigue bajando: cada postre se separa en sus capas y te dice qué lleva.</p>
+    <p>Cuatro postres, cada uno en su envase listo para llevar. Sigue bajando: sus ingredientes se juntan y arman cada postre frente a ti. Si subes, se vuelven a separar.</p>
   </section>
 
   <section class="dessert" id="torta-chilena" data-breakdown="torta-chilena">
@@ -79,13 +79,14 @@
       <div class="bd-zone">
         <div class="bd-stage" style="--ar: 974 / 888">
           <div class="bd-shadow"></div>
-          <img class="bd-layer" data-i="0" src="assets/img/torta-chilena/layer-1.webp" width="974" height="888" alt="Torta chilena" loading="lazy">
-          <img class="bd-layer" data-i="1" src="assets/img/torta-chilena/layer-2.webp" width="974" height="888" alt="" loading="lazy">
-          <img class="bd-layer" data-i="2" src="assets/img/torta-chilena/layer-3.webp" width="974" height="888" alt="" loading="lazy">
-          <img class="bd-layer" data-i="3" src="assets/img/torta-chilena/layer-4.webp" width="974" height="888" alt="" loading="lazy">
-          <p class="bd-label" data-for="0" style="--y: 24%" aria-hidden="true"><span>Merengue italiano</span></p>
-          <p class="bd-label" data-for="1" style="--y: 62%" aria-hidden="true"><span>Dulce de leche</span></p>
-          <p class="bd-label" data-for="3" style="--y: 95%" aria-hidden="true"><span>Galleta de masa quebrada</span></p>
+          <img class="bd-layer" data-step="3" src="assets/img/torta-chilena/layer-1.webp" width="974" height="888" alt="Torta chilena" loading="lazy">
+          <img class="bd-layer" data-step="2" src="assets/img/torta-chilena/layer-2.webp" width="974" height="888" alt="" loading="lazy">
+          <img class="bd-layer" data-step="1" src="assets/img/torta-chilena/layer-3.webp" width="974" height="888" alt="" loading="lazy">
+          <img class="bd-layer" data-step="1" src="assets/img/torta-chilena/layer-4.webp" width="974" height="888" alt="" loading="lazy">
+          <figure class="bd-ing" style="--x: -16; --y: 74; --w: 34" data-step="1" data-r="-10" data-ty="84"><img src="assets/img/ingredients/galleta.webp" width="640" height="621" alt="" loading="lazy"><figcaption>Galleta de masa quebrada</figcaption></figure>
+          <figure class="bd-ing" style="--x: 117; --y: 34; --w: 26" data-step="2" data-r="12" data-ty="60"><img src="assets/img/ingredients/dulce-de-leche.webp" width="468" height="640" alt="" loading="lazy"><figcaption>Dulce de leche</figcaption></figure>
+          <figure class="bd-ing" style="--x: -14; --y: 10; --w: 33" data-step="3" data-r="8" data-ty="20"><img src="assets/img/ingredients/merengue.webp" width="640" height="429" alt="" loading="lazy"><figcaption>Merengue italiano</figcaption></figure>
+          <p class="bd-hint" aria-hidden="true">Baja y míralo armarse</p>
         </div>
       </div>
     </div>
@@ -105,7 +106,18 @@
         </div>
       </div>
       <div class="bd-zone">
-        <figure class="bd-photo"><img src="assets/img/photos/pastel-zanahoria.webp" width="900" height="1200" alt="Pastel de zanahoria en vaso, con capas de bizcocho y frosting" loading="lazy"></figure>
+        <div class="bd-stage" style="--ar: 1057 / 987">
+          <div class="bd-shadow"></div>
+          <img class="bd-layer" data-step="3" src="assets/img/pastel-zanahoria/layer-1.webp" width="1057" height="987" alt="Pastel de zanahoria" loading="lazy">
+          <img class="bd-layer" data-step="2" src="assets/img/pastel-zanahoria/layer-2.webp" width="1057" height="987" alt="" loading="lazy">
+          <img class="bd-layer" data-step="1" src="assets/img/pastel-zanahoria/layer-3.webp" width="1057" height="987" alt="" loading="lazy">
+          <figure class="bd-ing" style="--x: -15; --y: 70; --w: 27" data-step="1" data-r="-8" data-ty="82"><img src="assets/img/ingredients/bizcocho-zanahoria.webp" width="521" height="640" alt="" loading="lazy"><figcaption>Bizcocho de zanahoria especiado</figcaption></figure>
+          <figure class="bd-ing" style="--x: 117; --y: 80; --w: 25" data-step="1" data-r="16" data-ty="82" aria-hidden="true"><img src="assets/img/ingredients/zanahorias.webp" width="596" height="614" alt="" loading="lazy"></figure>
+          <figure class="bd-ing" style="--x: 24; --y: 112; --w: 22" data-step="1" data-r="-6" data-ty="82" aria-hidden="true"><img src="assets/img/ingredients/canela.webp" width="566" height="303" alt="" loading="lazy"></figure>
+          <figure class="bd-ing" style="--x: 117; --y: 30; --w: 31" data-step="2" data-r="10" data-ty="62"><img src="assets/img/ingredients/frosting.webp" width="640" height="488" alt="" loading="lazy"><figcaption>Frosting de queso crema</figcaption></figure>
+          <figure class="bd-ing" style="--x: -13; --y: 8; --w: 29" data-step="3" data-r="-14" data-ty="26"><img src="assets/img/ingredients/pecanas.webp" width="455" height="192" alt="" loading="lazy"><figcaption>Nueces pecanas</figcaption></figure>
+          <p class="bd-hint" aria-hidden="true">Baja y míralo armarse</p>
+        </div>
       </div>
     </div>
   </section>
@@ -124,7 +136,16 @@
         </div>
       </div>
       <div class="bd-zone">
-        <figure class="bd-photo"><img src="assets/img/photos/flan.webp" width="900" height="1200" alt="Porción de flan con caramelo en su envase" loading="lazy"></figure>
+        <div class="bd-stage" style="--ar: 1106 / 833">
+          <div class="bd-shadow"></div>
+          <img class="bd-layer" data-step="2" src="assets/img/flan/layer-1.webp" width="1106" height="833" alt="Flan (quesillo)" loading="lazy">
+          <img class="bd-layer" data-step="1" src="assets/img/flan/layer-2.webp" width="1106" height="833" alt="" loading="lazy">
+          <figure class="bd-ing" style="--x: -14; --y: 72; --w: 23" data-step="1" data-r="-8" data-ty="70"><img src="assets/img/ingredients/huevos.webp" width="503" height="586" alt="" loading="lazy"><figcaption>Huevos</figcaption></figure>
+          <figure class="bd-ing" style="--x: 115; --y: 74; --w: 21" data-step="1" data-r="6" data-ty="70"><img src="assets/img/ingredients/leche.webp" width="488" height="640" alt="" loading="lazy"><figcaption>Leche</figcaption></figure>
+          <figure class="bd-ing" style="--x: -12; --y: 4; --w: 21" data-step="1" data-r="10" data-ty="70"><img src="assets/img/ingredients/leche-condensada.webp" width="468" height="640" alt="" loading="lazy"><figcaption>Leche condensada</figcaption></figure>
+          <figure class="bd-ing" style="--x: 115; --y: 8; --w: 30" data-step="2" data-r="-6" data-ty="32"><img src="assets/img/ingredients/caramelo.webp" width="640" height="251" alt="" loading="lazy"><figcaption>Caramelo</figcaption></figure>
+          <p class="bd-hint" aria-hidden="true">Baja y míralo armarse</p>
+        </div>
       </div>
     </div>
   </section>
@@ -143,7 +164,17 @@
         </div>
       </div>
       <div class="bd-zone">
-        <figure class="bd-photo"><img src="assets/img/photos/tarta-vasca.webp" width="900" height="1200" alt="Porción de tarta vasca con su capa dorada, en su envase" loading="lazy"></figure>
+        <div class="bd-stage" style="--ar: 812 / 782">
+          <div class="bd-shadow"></div>
+          <img class="bd-layer" data-step="2" src="assets/img/tarta-vasca/layer-1.webp" width="812" height="782" alt="Tarta vasca" loading="lazy">
+          <img class="bd-layer" data-step="1" src="assets/img/tarta-vasca/layer-2.webp" width="812" height="782" alt="" loading="lazy">
+          <figure class="bd-ing" style="--x: -16; --y: 72; --w: 27" data-step="1" data-r="-8" data-ty="72"><img src="assets/img/ingredients/queso-crema.webp" width="482" height="434" alt="" loading="lazy"><figcaption>Queso crema</figcaption></figure>
+          <figure class="bd-ing" style="--x: 116; --y: 74; --w: 22" data-step="1" data-r="10" data-ty="72"><img src="assets/img/ingredients/huevos.webp" width="503" height="586" alt="" loading="lazy"><figcaption>Huevos</figcaption></figure>
+          <figure class="bd-ing" style="--x: -14; --y: 12; --w: 27" data-step="1" data-r="6" data-ty="72"><img src="assets/img/ingredients/crema.webp" width="640" height="483" alt="" loading="lazy"><figcaption>Crema</figcaption></figure>
+          <figure class="bd-ing" style="--x: 116; --y: 14; --w: 25" data-step="2" data-r="-8" data-ty="34"><img src="assets/img/ingredients/azucar.webp" width="451" height="382" alt="" loading="lazy"><figcaption>Azúcar</figcaption></figure>
+          <figure class="bd-ing" style="--x: 50; --y: -20; --w: 14" data-step="3" data-r="-14" data-side="97 78 17 0"><img src="assets/img/ingredients/mermelada.webp" width="269" height="388" alt="" loading="lazy"><figcaption>Mermelada artesanal</figcaption></figure>
+          <p class="bd-hint" aria-hidden="true">Baja y míralo armarse</p>
+        </div>
       </div>
     </div>
   </section>

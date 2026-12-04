@@ -102,3 +102,18 @@ La dueña vio la prueba (capas que se separan con etiquetas) y dijo que no era l
 - Los ingredientes son fotos generadas en el Canva de la dueña, recortadas sin fondo; las capas
   del postre siguen siendo sus fotos reales.
 - Las etiquetas con líneas doradas se mantienen, pero acompañan a cada ingrediente en vuelo.
+
+### Cómo quedó (2026-12-04)
+
+- Cada escena empieza con el escenario vacío y los ingredientes alrededor, con su etiqueta dorada.
+  Al bajar vuelan por pasos: se encogen y se funden con un destello, y la capa real del postre cae
+  en su lugar (de abajo hacia arriba). Al final el postre queda armado; los chips de ingredientes
+  del texto se encienden a medida que cada uno entra.
+- Pasos: torta chilena (galleta → base; dulce de leche → capa de dulce; merengue → tope);
+  pastel de zanahoria (bizcocho, zanahoria y canela → base; frosting → capa media; pecanas → tope);
+  flan (huevos, leche, leche condensada → flan; caramelo → superficie); tarta vasca (queso crema,
+  huevos, crema → tarta; azúcar → superficie tostada; la mermelada llega al lado y se queda).
+- Se acabaron los créditos de IA de Canva después de cinco imágenes. Huevos, leche, crema y
+  mermelada son fotos de dominio público (CC0); la leche condensada es el frasco de dulce de leche
+  recoloreado y el queso crema es el bloque de mantequilla blanqueado. Fuentes en
+  `src-photos/ingredients/FUENTES.md`. Si la dueña quiere, se cambian por fotos propias sin tocar el código.
