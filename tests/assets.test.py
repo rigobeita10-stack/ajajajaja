@@ -12,6 +12,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 IMG = ROOT / "assets" / "img"
 MAX_BYTES = 400 * 1024
+PROP_MAX_BYTES = 250 * 1024
 # La porción de tarta vasca mide ~810 px en la foto original: es el máximo que da la fuente.
 MIN_WHOLE_WIDTH = 780
 
@@ -54,6 +55,24 @@ def test_dessert_cutout(slug):
     check(max(corners) == 0, f"{slug}: las esquinas de whole.webp no son transparentes")
 
 
+def test_props():
+    config = json.loads((ROOT / "tools" / "props.json").read_text())
+    names = [k for k in config if not k.startswith("_")]
+    check(len(names) >= 8, f"hay {len(names)} objetos de fondo configurados (se esperan ≥8)")
+    for name in names:
+        p = IMG / "props" / f"{name}.webp"
+        check(p.exists(), f"falta props/{name}.webp")
+        if not p.exists():
+            continue
+        im, a = load_rgba(p)
+        check(im.mode == "RGBA", f"props/{name}.webp no tiene alfa")
+        check(p.stat().st_size < PROP_MAX_BYTES, f"props/{name}.webp pesa más de 250 KB")
+        check(max(im.size) <= 1000, f"props/{name}.webp mide más de 1000 px")
+        check(min(im.size) >= 100, f"props/{name}.webp es muy pequeña ({im.size})")
+        check(a[..., 3].mean() > 20, f"props/{name}.webp casi vacía")
+        check((a[..., 3] < 10).mean() > 0.1, f"props/{name}.webp no tiene fondo transparente")
+
+
 def test_photos():
     for slug in dessert_slugs():
         p = IMG / "photos" / f"{slug}.webp"
@@ -71,6 +90,7 @@ if __name__ == "__main__":
     test_logos()
     for slug in dessert_slugs():
         test_dessert_cutout(slug)
+    test_props()
     test_photos()
     if failures:
         print("FAIL")

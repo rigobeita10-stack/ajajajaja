@@ -1,0 +1,113 @@
+{
+  "_comment": "Objetos que asoman detrás de cada postre. Coordenadas en píxeles de la foto original. Salida: assets/img/props/<nombre>.webp. Ver tools/prepare_props.py.",
+  "palmera": {
+    "source": "src-photos/props/palmera.jpg",
+    "rembg": false,
+    "keys": [
+      {
+        "type": "blue_sky",
+        "lo": -18,
+        "hi": -4
+      }
+    ],
+    "max_side": 900,
+    "fade": {
+      "left": 260,
+      "right": 160,
+      "top": 130,
+      "bottom": 280
+    }
+  },
+  "zanahorias": {
+    "source": "src-photos/props/zanahorias.jpg",
+    "box": [
+      85,
+      0,
+      960,
+      520
+    ],
+    "fade": {
+      "top": 40
+    }
+  },
+  "canela": {
+    "source": "src-photos/props/canela.jpg",
+    "box": [
+      60,
+      80,
+      920,
+      520
+    ]
+  },
+  "helecho": {
+    "source": "src-photos/props/helecho.jpg",
+    "keys": [
+      {
+        "type": "dark",
+        "lo": 12,
+        "hi": 40
+      }
+    ]
+  },
+  "cuchara": {
+    "source": "src-photos/props/cuchara.jpg",
+    "box": [
+      250,
+      440,
+      700,
+      610
+    ]
+  },
+  "espatulas": {
+    "source": "src-photos/props/espatula.jpg",
+    "box": [
+      440,
+      220,
+      940,
+      600
+    ],
+    "keys": [
+      {
+        "type": "sat",
+        "min": 0.17
+      },
+      {
+        "type": "hue",
+        "range": [
+          14,
+          46
+        ]
+      }
+    ]
+  },
+  "monstera": {
+    "source": "src-photos/props/monstera.jpg",
+    "box": [
+      0,
+      0,
+      2009,
+      1850
+    ],
+    "keys": [
+      {
+        "type": "red",
+        "lo": 40,
+        "hi": 100
+      }
+    ],
+    "despill": "red",
+    "fade": {
+      "bottom": 90
+    }
+  },
+  "monstera-seca": {
+    "source": "src-photos/props/monstera-seca.jpg",
+    "keys": [
+      {
+        "type": "cool_bg",
+        "lo": -12,
+        "hi": 4
+      }
+    ]
+  }
+}

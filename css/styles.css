@@ -1,6 +1,7 @@
 /* VOICE   occasion: a patisserie's night window, warm and elegant, few hues, lots of air
-   IDEA    a shop window at night: each real dessert floats alone in a warm spotlight, and the
-           logo's gold dots and rules become the linework
+   IDEA    a shop window at night: each real dessert floats in a warm spotlight while leaves and
+           tools of its own (palm, spatulas, carrots, cinnamon, fern, monstera) peek out from behind
+           it as you arrive and tuck back as you leave; the logo's gold dots and rules are the linework
    PICTURE the owner's real desserts, cut out and floating in a spotlight, in front of giant type
    COLOUR  espresso ground (from the logo), cream-peach ink, caramel gold accent, cocoa surfaces
    TYPE    Playfair Display (the logo's high-contrast serif) + Montserrat (the logo's "PASTRY")
@@ -89,11 +90,18 @@ h1, h2, h3, p, ul, ol, figure { margin: 0; }
 .d-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin-top: 28px; }
 .price { font: 700 40px/1 var(--serif); color: var(--gold); white-space: nowrap; }
 
-/* Foto del postre: recortado, flotando en un halo cálido con su sombra */
-.d-photo { position: relative; display: grid; place-items: center; margin: 0; padding-block: 6vh; }
+/* Foto del postre: recortado, flotando en un halo cálido con su sombra; detrás asoman hojas y
+   utensilios distintos para cada postre (en % del postre: centro --x/--y, ancho --w, giro --r) */
+.d-photo { position: relative; display: grid; place-items: center; margin: 0; padding-block: 9vh; }
 .d-photo::before { content: ""; position: absolute; left: 50%; top: 50%; width: min(680px, 100%); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
   background: radial-gradient(closest-side, rgba(217, 185, 138, 0.15), rgba(217, 185, 138, 0.05) 55%, rgba(217, 185, 138, 0)); }
-.d-photo img { position: relative; width: min(100%, 520px); height: auto; filter: drop-shadow(0 34px 30px rgba(0, 0, 0, 0.55)); }
+.d-stage { position: relative; width: min(70%, 470px); }
+.d-dessert { position: relative; z-index: 1; display: block; width: 100%; height: auto; filter: drop-shadow(0 34px 30px rgba(0, 0, 0, 0.55)); }
+.d-prop { position: absolute; z-index: 0; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--w) * 1%); height: auto; max-width: none; pointer-events: none;
+  transform: translate(-50%, -50%) rotate(calc(var(--r) * 1deg)); filter: brightness(0.8) saturate(0.92) drop-shadow(0 18px 20px rgba(0, 0, 0, 0.5)); }
+.d-prop[data-flip] { transform: translate(-50%, -50%) rotate(calc(var(--r) * 1deg)) scaleX(-1); }
+/* Con movimiento, GSAP maneja la posición (sale de detrás del postre y se esconde al pasar) */
+.motion .d-prop { transform: none; will-change: transform, opacity; }
 
 /* Sin movimiento (preferencia del sistema o sin GSAP) */
 .no-motion .ticker-track { animation: none; }
@@ -152,8 +160,8 @@ html.lenis, html.lenis body { height: auto; }
   .nav-links { display: none; }
   .nav .btn-sm { margin-left: auto; }
   .d-wrap { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .d-photo { order: -1; padding-block: 2vh 0; }
-  .d-photo img { width: min(78%, 420px); }
+  .d-photo { order: -1; padding-block: 7vh 3vh; }
+  .d-stage { width: min(66%, 400px); }
   .step-list { grid-template-columns: minmax(0, 1fr); }
   .menu-intro { grid-template-columns: minmax(0, 1fr); }
 }
@@ -163,8 +171,8 @@ html.lenis, html.lenis body { height: auto; }
   .hero-dessert { width: 74%; top: 44%; }
   .hero-foot { flex-direction: column; align-items: flex-start; }
   .dessert { padding-top: 76px; padding-bottom: 24px; }
-  .d-photo { padding-block: 4px 0; }
-  .d-photo img { width: min(84%, 340px); }
+  .d-photo { padding-block: 44px 20px; }
+  .d-stage { width: min(68%, 300px); }
   .d-text h3 { font-size: 36px; }
   .d-desc { font-size: 15px; margin-top: 10px; }
   .d-buy { margin-top: 18px; }

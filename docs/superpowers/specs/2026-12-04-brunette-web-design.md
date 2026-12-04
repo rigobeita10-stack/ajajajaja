@@ -127,3 +127,14 @@ La dueña vio la prueba (capas que se separan con etiquetas) y dijo que no era l
 - Se borraron las imágenes de ingredientes, las capas cortadas, sus fuentes y las herramientas
   `prepare_ingredients.py` y `slice_layers.py`. La configuración de los recortes pasó a
   `tools/desserts.json`. Todo sigue en el historial de git (commit 7166be5) si se quiere recuperar.
+
+### Objetos de fondo (2026-12-04)
+
+- Detrás de cada postre asoman hojas y utensilios reales recortados, distintos para cada uno:
+  torta chilena (palmera dorada, espátulas de madera), pastel de zanahoria (zanahorias, canela),
+  flan (helecho, cuchara de madera), tarta vasca (monstera verde y monstera seca).
+- Salen de detrás del postre al llegar a cada sección y se vuelven a esconder al seguir; van
+  atados al scroll sin fijar la sección. Con movimiento reducido o sin GSAP se ven quietos.
+- Fotos CC0 de StockSnap, WordPress Photo Directory y Flickr (créditos en
+  `src-photos/props/FUENTES.md`), recortadas con `tools/prepare_props.py` según `tools/props.json`.
+  La posición de cada objeto va en el HTML: `--x`/`--y` (centro en % del postre), `--w`, `--r`.

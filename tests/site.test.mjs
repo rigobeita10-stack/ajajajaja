@@ -59,10 +59,28 @@ const tests = {
       }
     }
     for (const d of DESSERTS) {
-      const imgs = await page.$$eval(`#${d.slug} .d-photo img`, (els) => els.map((e) => ({ src: e.getAttribute("src"), alt: e.alt })));
+      const imgs = await page.$$eval(`#${d.slug} .d-photo .d-dessert`, (els) => els.map((e) => ({ src: e.getAttribute("src"), alt: e.alt })));
       assert.equal(imgs.length, 1, `#${d.slug}: debe tener una sola foto del postre (hay ${imgs.length})`);
       assert.equal(imgs[0].src, `assets/img/${d.slug}/whole.webp`, `#${d.slug}: foto incorrecta`);
       assert.ok(norm(imgs[0].alt).includes(norm(d.name.split(" (")[0])), `#${d.slug}: el texto alternativo no nombra el postre`);
+    }
+    // Detrás de cada postre asoman hojas y utensilios propios: ninguno se repite entre postres.
+    const sets = {};
+    for (const d of DESSERTS) {
+      const props = await page.$$eval(`#${d.slug} .d-stage .d-prop`, (els) => els.map((e) => ({
+        src: e.getAttribute("src"), alt: e.getAttribute("alt"), hidden: e.getAttribute("aria-hidden"),
+      })));
+      assert.ok(props.length >= 2, `#${d.slug}: deben asomar al menos 2 objetos detrás (hay ${props.length})`);
+      for (const pr of props) {
+        assert.equal(pr.alt, "", `#${d.slug}: ${pr.src} es decorativo y debe tener alt vacío`);
+        assert.equal(pr.hidden, "true", `#${d.slug}: ${pr.src} debe tener aria-hidden`);
+      }
+      sets[d.slug] = new Set(props.map((pr) => pr.src));
+    }
+    for (const a of DESSERTS) for (const b of DESSERTS) {
+      if (a.slug >= b.slug) continue;
+      const shared = [...sets[a.slug]].filter((src) => sets[b.slug].has(src));
+      assert.deepEqual(shared, [], `${a.slug} y ${b.slug} repiten objetos de fondo: ${shared}`);
     }
     const leftovers = await page.$$eval(".bd-ing, .bd-layer, .bd-hint, [data-breakdown]", (els) => els.length);
     assert.equal(leftovers, 0, "no deben quedar ingredientes ni capas del efecto de armar");
@@ -112,7 +130,7 @@ const tests = {
         }, d.slug);
         await page.waitForTimeout(700);
         const s = await page.evaluate((slug) => {
-          const img = document.querySelector(`#${slug} .d-photo img`);
+          const img = document.querySelector(`#${slug} .d-photo .d-dessert`);
           const r = img.getBoundingClientRect();
           const cs = getComputedStyle(img);
           return { loaded: img.complete && img.naturalWidth > 0, op: cs.opacity, transform: cs.transform,
@@ -131,16 +149,56 @@ const tests = {
     }
   },
 
+  // Los objetos de fondo salen de detrás del postre al llegar a él y se esconden al seguir; al volver, salen otra vez.
+  async props(browser) {
+    for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+      const { page, context, errors } = await openPage(browser, { viewport });
+      await page.waitForFunction(() => window.ScrollTrigger?.getById("props-tarta-vasca"), null, { timeout: 8000 });
+      for (const d of DESSERTS) {
+        const tag = `${viewport.width}px ${d.slug}`;
+        const go = (where) => page.evaluate(({ slug, where }) => {
+          const sec = document.getElementById(slug);
+          const top = sec.getBoundingClientRect().top + window.scrollY;
+          const y = where === "before" ? top - window.innerHeight + 4 : where === "after" ? top + sec.offsetHeight - 4 : top;
+          if (window.lenis) window.lenis.scrollTo(y, { immediate: true, force: true });
+          else window.scrollTo(0, y);
+        }, { slug: d.slug, where });
+        const ops = () => page.$$eval(`#${d.slug} .d-prop`, (els) => els.map((e) => Number(getComputedStyle(e).opacity)));
+        await go("before"); await page.waitForTimeout(1300);
+        let o = await ops();
+        assert.ok(o.every((v) => v < 0.05), `${tag}: antes de llegar, los objetos deben estar escondidos (${o})`);
+        await go("at"); await page.waitForTimeout(1300);
+        o = await ops();
+        assert.ok(o.every((v) => v > 0.95), `${tag}: al llegar al postre deben asomar los objetos (${o})`);
+        const placed = await page.$$eval(`#${d.slug} .d-prop`, (els) => els.map((e) => {
+          const m = new DOMMatrix(getComputedStyle(e).transform);
+          return Math.hypot(m.e + e.offsetWidth / 2, m.f + e.offsetHeight / 2);
+        }));
+        assert.ok(placed.every((v) => v < 3), `${tag}: los objetos no quedaron en su lugar (${placed.map(Math.round)})`);
+        await go("after"); await page.waitForTimeout(1300);
+        o = await ops();
+        assert.ok(o.every((v) => v < 0.05), `${tag}: al pasar el postre, los objetos deben esconderse (${o})`);
+        await go("at"); await page.waitForTimeout(1300);
+        o = await ops();
+        assert.ok(o.every((v) => v > 0.95), `${tag}: al volver deben asomar otra vez (${o})`);
+      }
+      assert.deepEqual(errors, [], `errores en consola:\n${errors.join("\n")}`);
+      await context.close();
+    }
+  },
+
   async "reduced-motion"(browser) {
     const { page, context, errors } = await openPage(browser, { reducedMotion: "reduce" });
     await page.waitForTimeout(500);
     const state = await page.evaluate(() => ({
       noMotion: document.documentElement.classList.contains("no-motion"),
-      photosVisible: [...document.querySelectorAll(".d-photo img")].every((el) => getComputedStyle(el).opacity === "1"),
+      photosVisible: [...document.querySelectorAll(".d-photo .d-dessert")].every((el) => getComputedStyle(el).opacity === "1"),
       pinned: document.querySelectorAll(".pin-spacer").length,
       listVisible: [...document.querySelectorAll(".d-ings")].every((el) => el.offsetParent !== null),
+      propsAtRest: [...document.querySelectorAll(".d-prop")].every((el) => getComputedStyle(el).opacity === "1" && getComputedStyle(el).transform !== "none"),
     }));
     assert.ok(state.noMotion, "falta html.no-motion");
+    assert.ok(state.propsAtRest, "sin movimiento, los objetos de fondo deben verse quietos en su lugar");
     assert.equal(state.pinned, 0, "no debe fijar secciones sin movimiento");
     assert.ok(state.photosVisible, "deben verse las fotos de los postres");
     assert.ok(state.listVisible, "la lista de ingredientes debe verse");
@@ -158,9 +216,11 @@ const tests = {
     const state = await page.evaluate(() => ({
       noMotion: document.documentElement.classList.contains("no-motion"),
       desserts: [...document.querySelectorAll("section.dessert")].filter((s) => s.offsetHeight > 200).length,
-      photosVisible: [...document.querySelectorAll(".d-photo img")].every((el) => getComputedStyle(el).opacity === "1"),
+      photosVisible: [...document.querySelectorAll(".d-photo .d-dessert")].every((el) => getComputedStyle(el).opacity === "1"),
+      propsVisible: [...document.querySelectorAll(".d-prop")].every((el) => getComputedStyle(el).opacity === "1"),
     }));
     assert.deepEqual(errors, [], `errores de script:\n${errors.join("\n")}`);
+    assert.ok(state.propsVisible, "sin GSAP los objetos de fondo deben verse");
     assert.ok(state.noMotion, "sin GSAP debe quedar en modo sin movimiento");
     assert.equal(state.desserts, 4, "deben verse los 4 postres");
     assert.ok(state.photosVisible, "deben verse las fotos de los postres");
