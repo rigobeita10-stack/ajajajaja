@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Construye el video completo: voz -> música -> escenas/subtítulos -> render -> mezcla final.
+# Construye el video completo: voz -> escenas/subtítulos/marcas -> música y efectos -> render -> mezcla final.
 set -euo pipefail
 cd "$(dirname "$0")"
 PY=/root/videotools/bin/python
 [ "${SKIP_AUDIO:-0}" = 1 ] || $PY build_audio.py
-$PY build_music.py
 python3 build_scenes.py
+$PY build_music.py
 (cd hf && npx -y hyperframes@0.10.15 render . -o ../build/visual.mp4 --quiet)
 ffmpeg -hide_banner -loglevel error -y -i build/visual.mp4 -i data/narration.wav -i data/music.wav -i data/sfx.wav -filter_complex "
 [1:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[voice][sc];
-[2:a]volume=0.30[mus];
+[2:a]volume=0.34[mus];
 [mus][sc]sidechaincompress=threshold=0.03:ratio=5:attack=15:release=400[duck];
 [3:a]volume=0.85[fx];
 [voice][duck][fx]amix=inputs=3:normalize=0:duration=first,alimiter=limit=0.95,loudnorm=I=-14:TP=-1.5:LRA=11[a];

@@ -1,24 +1,26 @@
 {
   "title": "La historia de Gasotica",
   "voice": "es-CR-JuanNeural",
-  "rate": "+15%",
-  "lead": 0.3,
-  "gap": 0.18,
-  "outro": 1.5,
+  "rate": "+16%",
+  "lead": 0.25,
+  "gap": 0.14,
+  "outro": 1.6,
   "lines": [
-    "¿Sabías que Gasotica, en la Zona Sur de Costa Rica, empezó con solo dos islas de gasolina?",
-    "Todo arrancó en los años setenta: dos dispensadores, un terreno pequeño y unos cuatro empleados.",
-    "En el dos mil uno, la familia Fonseca Molina la compró y decidió apostar en grande.",
-    "Triplicaron el espacio, estrenaron techo y pusieron cinco islas con tecnología de punta.",
-    "Después llegaron el taller, las llantas, el cambio de aceite, los repuestos y hasta una soda.",
-    "Hoy, solo en San Isidro, trabajan cuarenta personas.",
+    "¿Sabías que Gasotica empezó con solo dos islas de gasolina?",
+    "Años setenta, en la Zona Sur: dos dispensadores y unos cuatro empleados.",
+    "En el dos mil uno, la familia Fonseca Molina la compró y la transformó.",
+    "Triplicaron el espacio y pusieron cinco islas con tecnología de punta.",
+    "Hoy tiene taller, llantas, repuestos, baterías, cajero, soda y hasta centro de reciclaje.",
+    "Solo en San Isidro trabajan cuarenta personas.",
     "Y ya son tres estaciones: San Isidro, Fonseca Hermanos y Brunca.",
-    "Un cliente lo resume así: después de diez años, se siente de la familia.",
+    "En la pandemia, apoyó la campaña Llenos de Esperanza en San Isidro.",
+    "Y es punto de referencia: el MOPT la usó como punto de cierre del Cerro de la Muerte.",
     "De dos islas a tres estaciones. Eso es Gasotica. ¿Ya la conocías?"
   ],
   "sources": [
     "https://grupogasotica.com/quienes-somos/",
-    "https://grupogasotica.com/",
-    "https://grupogasotica.com/contacto/"
+    "https://grupogasotica.com/galeria/ (fotos)",
+    "https://www.88stereo.com/empresas-generalenas-crean-campana-de-esperanza-ante-el-covid-19 (10/08/2020)",
+    "https://www.nacion.com/sucesos/mopt-suspendera-de-forma-preventiva-el-paso-por-el/E7SKMRY5QRFL3HKM5TWQ77GVXE/story/ (28/10/2025)"
   ]
 }
