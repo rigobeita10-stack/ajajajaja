@@ -1,0 +1,109 @@
+{
+ "title": "¿Sabías cómo funciona el motor de tu auto? · Gasotica",
+ "voices": {
+  "mec": "es-CR-JuanNeural",
+  "cli": "es-CR-MariaNeural"
+ },
+ "rate": "+28%",
+ "lead": 0.3,
+ "gap": 0.08,
+ "outro": 4.6,
+ "lines": [
+  {
+   "who": "mec",
+   "text": "¿Sabías cómo funciona el motor a combustión de un auto?"
+  },
+  {
+   "who": "cli",
+   "text": "Diay… ¿con gasolina?"
+  },
+  {
+   "who": "mec",
+   "text": "Con explosiones. Unas cien por segundo."
+  },
+  {
+   "who": "cli",
+   "text": "¿¡Qué!? ¿Y yo voy sentada encima de eso?"
+  },
+  {
+   "who": "mec",
+   "text": "Te lo explico con cuatro palabras que no vas a olvidar.",
+   "pause": 0.2
+  },
+  {
+   "who": "mec",
+   "text": "Adentro hay pistones que suben y bajan, como una jeringa.",
+   "pause": 0.2
+  },
+  {
+   "who": "mec",
+   "text": "Uno: ¡chupa! El pistón baja y chupa aire con gasolina.",
+   "pause": 0.2
+  },
+  {
+   "who": "mec",
+   "text": "Dos: ¡aprieta! Sube y la aprieta en un espacio diez veces más chico.",
+   "pause": 0.2
+  },
+  {
+   "who": "mec",
+   "text": "Tres: ¡explota! La bujía tira una chispa, la mezcla se enciende a más de dos mil grados y empuja el pistón hacia abajo. ¡Ese empujón mueve tu auto!",
+   "pause": 0.2
+  },
+  {
+   "who": "mec",
+   "text": "Cuatro: ¡sopla! Sube otra vez y saca los gases por el escape."
+  },
+  {
+   "who": "cli",
+   "text": "Chupa, aprieta, explota y sopla."
+  },
+  {
+   "who": "mec",
+   "text": "¡Eso! Y el cigüeñal convierte ese sube y baja en giro, como tus piernas en una bici.",
+   "pause": 0.2
+  },
+  {
+   "who": "cli",
+   "text": "¿Y toda la gasolina se vuelve movimiento?"
+  },
+  {
+   "who": "mec",
+   "text": "Ni la mitad: como un treinta por ciento. El resto se va en calor."
+  },
+  {
+   "who": "cli",
+   "text": "¿¡Solo eso!?",
+   "pause": 0.2
+  },
+  {
+   "who": "mec",
+   "text": "Y los diésel ni siquiera tienen bujía. ¿Cómo explotan sin chispa? Comenta: parte dos.",
+   "pause": 0.2
+  },
+  {
+   "who": "cli",
+   "text": "Ya entendí mi motor… ¿y dónde lo atienden como se merece?"
+  },
+  {
+   "who": "mec",
+   "text": "¡En Gasotica! La mejor atención… y además, participas por una Isuzu D-Max y muchos premios más."
+  },
+  {
+   "who": "cli",
+   "text": "¿¡Una D-Max!? ¡Voy ya!",
+   "pause": 0.2
+  },
+  {
+   "who": "mec",
+   "text": "Síguenos en Facebook e Instagram para no perderte la parte dos."
+  }
+ ],
+ "sources": [
+  "Ciclo de cuatro tiempos (Otto): admisión, compresión, combustión/expansión y escape",
+  "Cien combustiones por segundo: motor de 4 cilindros a 3.000 rpm (cada cilindro enciende una vez cada 2 vueltas)",
+  "Relación de compresión típica en motores de gasolina: 9:1 a 12:1",
+  "Eficiencia térmica típica de un motor de gasolina: 20 % a 35 %",
+  "Redes: https://www.facebook.com/gasotica/ · https://www.instagram.com/gasotica/ (enlazadas desde grupogasotica.com)"
+ ]
+}
