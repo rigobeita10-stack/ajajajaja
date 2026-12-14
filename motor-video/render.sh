@@ -9,7 +9,18 @@ mkdir -p build renders
 [ -f data/logo.json ] || $PY trace_logo.py
 $PY build_scenes.py
 $PY build_music.py
-(cd hf && npx -y hyperframes@0.10.15 render . -o ../build/visual.mp4 --quiet)
+# Render por partes (el 3D por software es lento): cada parte queda guardada y no se repite si el
+# HTML/JS no cambió, así un render cortado se puede retomar.
+H=$(cat hf/index.html hf/js/*.js | sha1sum | cut -c1-10)
+DUR=$(python3 -c "import json; print(json.load(open('data/timing.json'))['duration'])")
+mkdir -p build/parts; : > build/parts/list.txt
+for a in 0 25 50 75; do
+  b=$((a + 25)); [ "$a" = 75 ] && b=$DUR
+  part=build/parts/$H-$a.mp4
+  [ -s "$part" ] || (cd hf && npx -y hyperframes@0.10.15 render . --start $a --end $b -o ../$part.tmp.mp4 --quiet && mv ../$part.tmp.mp4 ../$part)
+  echo "file '$(basename $part)'" >> build/parts/list.txt
+done
+ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i build/parts/list.txt -c copy build/visual.mp4
 ffmpeg -hide_banner -loglevel error -y -i build/visual.mp4 -i data/narration.wav -i data/music.wav -i data/sfx.wav -filter_complex "
 [1:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[voice][sc];
 [2:a]volume=0.32[mus];
