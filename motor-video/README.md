@@ -49,6 +49,8 @@ el 3D en cada cuadro (WebGL por software, SwiftShader).
 | Música y efectos | `build_music.py` → `data/music.wav`, `data/sfx.wav` | sintetizados con numpy (sin derechos de autor), 117 BPM con drops en "explota" y "Gasotica" |
 | Render y mezcla | `render.sh` | HyperFrames + FFmpeg/libass, audio a -14 LUFS |
 
+Portada: `node cover/cover3d.cjs renders/portada.jpg` (los mismos personajes 3D, sin depender del video).
+
 Reconstruir todo: `./render.sh` (sin regenerar las voces: `SKIP_AUDIO=1 ./render.sh`). Las voces tardan
 unos 30–40 minutos en CPU la primera vez; las líneas que no cambian salen de la caché.
 Para cambiar el texto, edita `script.json` y vuelve a correr `./render.sh`: las animaciones se
