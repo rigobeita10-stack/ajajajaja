@@ -15,7 +15,6 @@ DUR = T["duration"]
 LG = json.loads((P / "data" / "logo.json").read_text())
 
 NAVY, BLUE, DBLUE, YEL, RED, WHITE, ORANGE = "#0a1f44", "#016ed7", "#0b4fa3", "#fff200", "#ee1400", "#ffffff", "#ff8a00"
-SKIN_M, SKIN_M2, SKIN_C, SKIN_C2, HAIR_M, HAIR_C = "#c68a5c", "#a86d43", "#f2c391", "#d9a273", "#2a1a10", "#3b2314"
 
 
 def norm(s):
@@ -32,6 +31,16 @@ def _hit(i, word, nth):
 
 def W(i, word, nth=0):
     return _hit(i, word, nth)["s"]
+
+
+def Wany(i, *words):
+    """Primera de las palabras que exista en la línea (sirve mientras se regeneran las voces)."""
+    for w in words:
+        try:
+            return W(i, w)
+        except KeyError:
+            pass
+    raise KeyError(f"ninguna de {words} en la línea {i}")
 
 
 def WE(i, word, nth=0):
@@ -87,96 +96,57 @@ def starburst(n, r1, r2, rot=0.0):
     return "M" + " L".join(pts) + "Z"
 
 
-# ------------------------------------------------------------------ personajes
-def mechanic(p, vb="0 0 400 480"):
-    return f'''<svg viewBox="{vb}" width="100%" height="100%" style="overflow:visible">
-<path d="M28 480 C36 392 104 346 200 346 C296 346 364 392 372 480 Z" fill="#1d5fc4"/>
-<path d="M120 362 L200 452 L280 362 L254 352 L200 412 L146 352 Z" fill="{YEL}"/>
-<path d="M146 352 L200 412 L254 352 Z" fill="{SKIN_M2}"/>
-<circle cx="292" cy="432" r="24" fill="{YEL}"/><path d="M281 433 l11 -14 l11 14 a11 11 0 0 1 -22 0z" fill="{BLUE}"/>
-<rect x="166" y="282" width="68" height="78" rx="22" fill="{SKIN_M2}"/>
-<circle cx="95" cy="214" r="25" fill="{SKIN_M}"/><circle cx="305" cy="214" r="25" fill="{SKIN_M}"/>
-<ellipse cx="200" cy="208" rx="106" ry="120" fill="{SKIN_M}"/>
-<path d="M96 170 Q98 120 122 112 L122 178 Z M304 170 Q302 120 278 112 L278 178 Z" fill="{HAIR_M}"/>
-<path d="M90 152 C90 58 310 58 310 152 Z" fill="#1d5fc4"/>
-<path d="M200 74 L200 148" stroke="#16489a" stroke-width="6"/><circle cx="200" cy="68" r="9" fill="{YEL}"/>
-<path d="M82 156 Q200 118 318 156 L326 176 Q200 140 74 176 Z" fill="{YEL}"/>
-<g id="{p}b"><rect x="128" y="168" width="60" height="13" rx="6.5" fill="{HAIR_M}" transform="rotate(-5 158 174)"/><rect x="212" y="168" width="60" height="13" rx="6.5" fill="{HAIR_M}" transform="rotate(5 242 174)"/></g>
-<g id="{p}e"><g id="{p}k">
-<ellipse cx="158" cy="210" rx="21" ry="25" fill="#fff"/><circle cx="161" cy="213" r="11.5" fill="#1b1b1f"/><circle cx="165" cy="208" r="4" fill="#fff"/>
-<ellipse cx="242" cy="210" rx="21" ry="25" fill="#fff"/><circle cx="245" cy="213" r="11.5" fill="#1b1b1f"/><circle cx="249" cy="208" r="4" fill="#fff"/>
-</g></g>
-<path d="M200 216 Q186 250 198 256 Q212 258 214 246" stroke="{SKIN_M2}" stroke-width="7" fill="none" stroke-linecap="round"/>
-<g id="{p}m"><ellipse cx="200" cy="298" rx="30" ry="21" fill="#5a1414"/><ellipse cx="200" cy="310" rx="16" ry="7" fill="#e0606a"/></g>
-<path d="M146 274 Q172 254 200 268 Q228 254 254 274 Q228 284 200 276 Q172 284 146 274 Z" fill="{HAIR_M}"/>
-</svg>'''
+# ------------------------------------------------------------------ personajes 3D (hf/js/stage3d.js)
+# Cada vista es un <canvas> que el director 3D redibuja en cada cuadro: el taller con el mecánico y la
+# clienta (pantalla completa o retrato circular), las dos camionetas y la clienta celebrando.
+VIEWS, ACTS = [], {"mec": [], "cli": [], "cli2": []}
 
 
-def client(p, vb="0 0 400 480"):
-    return f'''<svg viewBox="{vb}" width="100%" height="100%" style="overflow:visible">
-<path d="M70 210 C56 40 344 40 330 210 L352 430 Q200 470 48 430 Z" fill="{HAIR_C}"/>
-<path d="M36 480 C46 390 112 352 200 352 C288 352 354 390 364 480 Z" fill="{RED}"/>
-<path d="M150 354 Q200 404 250 354 Z" fill="{SKIN_C2}"/>
-<rect x="172" y="286" width="56" height="74" rx="20" fill="{SKIN_C2}"/>
-<ellipse cx="200" cy="210" rx="100" ry="116" fill="{SKIN_C}"/>
-<circle cx="104" cy="262" r="10" fill="{YEL}"/><circle cx="296" cy="262" r="10" fill="{YEL}"/>
-<path d="M98 202 C84 60 310 50 306 198 C282 150 226 126 168 150 C140 162 116 178 98 202 Z" fill="{HAIR_C}"/>
-<g id="{p}b"><path d="M132 174 Q158 160 184 170" stroke="{HAIR_C}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M216 170 Q242 160 268 174" stroke="{HAIR_C}" stroke-width="8" fill="none" stroke-linecap="round"/></g>
-<g id="{p}e"><g id="{p}k">
-<ellipse cx="158" cy="212" rx="20" ry="24" fill="#fff"/><circle cx="160" cy="215" r="11" fill="#3a2a1e"/><circle cx="164" cy="210" r="4" fill="#fff"/>
-<ellipse cx="242" cy="212" rx="20" ry="24" fill="#fff"/><circle cx="244" cy="215" r="11" fill="#3a2a1e"/><circle cx="248" cy="210" r="4" fill="#fff"/>
-<path d="M140 198 l-11 -8 M147 191 l-6 -11 M260 198 l11 -8 M253 191 l6 -11" stroke="#1b1b1f" stroke-width="4" stroke-linecap="round"/>
-</g></g>
-<ellipse cx="134" cy="254" rx="20" ry="11" fill="#ff7a8a" opacity=".35"/><ellipse cx="266" cy="254" rx="20" ry="11" fill="#ff7a8a" opacity=".35"/>
-<path d="M200 224 Q192 246 200 250 Q208 250 210 244" stroke="{SKIN_C2}" stroke-width="6" fill="none" stroke-linecap="round"/>
-<g id="{p}m"><ellipse cx="200" cy="286" rx="26" ry="18" fill="#7a1f2b" stroke="#d64b5f" stroke-width="5"/><ellipse cx="200" cy="296" rx="13" ry="6" fill="#ff8a95"/></g>
-</svg>'''
+def view3d(cid, scene3d, k, w, h, shots, css, drift=1.0):
+    s, e = SC[k]
+    VIEWS.append({"c": cid, "scene": scene3d, "t0": round(s - .05, 3), "t1": round(e + .05, 3), "w": w, "h": h,
+                  "shots": [[round(t, 3), n, d] for t, n, d in shots], "drift": drift})
+    return f'<canvas id="{cid}" class="cv3" width="{w}" height="{h}" style="{css}"></canvas>'
 
 
-INST = []  # (prefijo, quién, escena)
+def full3d(k, shots):
+    """Fondo 3D a pantalla completa (taller) + sombra arriba para que se lean los textos."""
+    return (view3d(f"cv{k}", "garage", k, 1080, 1920, shots, "left:0;top:0;width:1080px;height:1920px")
+            + '<div class="shade3"></div>')
 
 
-def char(kind, p, x, y, w, scn):
-    INST.append((p, kind, scn))
-    svg = mechanic(p) if kind == "mec" else client(p)
-    return f'<div class="char" id="{p}" style="left:{x}px;top:{y}px;width:{w}px;height:{w * 1.2:.0f}px">{svg}</div>'
-
-
-def pip(kind, p, scn, x=40, y=1150):
-    INST.append((p, kind, scn))
-    svg = (mechanic if kind == "mec" else client)(p, vb="80 66 240 240")
+def pip(kind, p, scn, x=40, y=1150, size=190, shot=None):
     lab = "MECÁNICO" if kind == "mec" else "CLIENTA"
-    return f'<div class="pip" id="{p}" style="left:{x}px;top:{y}px"><div class="pipc">{svg}</div><div class="pipl">{lab}</div></div>'
+    n = size - 14
+    cv = view3d(f"{p}c", "garage", scn, 2 * n, 2 * n, [(0, shot or f"{kind}Face", 0)], f"width:{n}px;height:{n}px", drift=.25)
+    return (f'<div class="pip" id="{p}" style="left:{x}px;top:{y}px;width:{size}px"><div class="pipc" style="width:{size}px;height:{size}px">{cv}</div>'
+            f'<div class="pipl">{lab}</div></div>')
 
 
-def talk(p, who, idx):
-    for i in idx:
-        if L[i]["who"] != who:
-            continue
-        for w in L[i]["words"]:
-            d = max(.08, w["e"] - w["s"])
-            n = max(1, round(d / .17))
-            for k in range(n):
-                a = w["s"] + k * d / n
-                A(f'tl.to("#{p}m", {{scaleY:{1 if k % 2 == 0 else .72}, duration:.05}}, {a:.3f});')
-                A(f'tl.to("#{p}m", {{scaleY:.18, duration:.06}}, {a + d / n * .6:.3f});')
-        A(f'tl.fromTo("#{p}", {{y:0}}, {{y:-8, duration:.14, yoyo:true, repeat:1, ease:"sine.inOut", immediateRender:false}}, {L[i]["start"]:.3f});')
+def act(who, a, t0, t1, **kw):
+    ACTS[who].append(dict(a=a, t0=round(t0, 3), t1=round(t1, 3), **kw))
 
 
-def blinks(p, t0, t1, seed=0):
-    t = t0 + .6 + (seed % 5) * .27
-    while t < t1 - .3:
-        A(f'tl.to("#{p}k", {{scaleY:.08, duration:.06, yoyo:true, repeat:1, ease:"power1.inOut"}}, {t:.3f});')
-        t += 2.5 + ((seed * 7 + int(t * 10)) % 13) / 10
+def shock(who, t0, t1, jump=True):
+    act(who, "shock", t0, t1, **({} if jump else {"hop": 0}))
 
 
-def shock(p, t0, t1, jump=True):
-    A(f'tl.to("#{p}b", {{y:-16, duration:.12}}, {t0:.3f});')
-    A(f'tl.to("#{p}e", {{scale:1.2, duration:.12}}, {t0:.3f});')
-    A(f'tl.to("#{p}b", {{y:0, duration:.25}}, {t1:.3f});')
-    A(f'tl.to("#{p}e", {{scale:1, duration:.25}}, {t1:.3f});')
-    if jump:
-        A(f'tl.fromTo("#{p}", {{rotation:0}}, {{rotation:4, duration:.06, yoyo:true, repeat:5, ease:"sine.inOut", immediateRender:false}}, {t0:.3f});')
+# tomas de cámara (las relativas siguen al personaje: on, dist, h, ty, side, fov)
+SHOTS = {
+    "two":    {"pos": [0, 3.9, 12.2], "look": [0, 2.6, 0], "fov": 40},
+    "wide":   {"pos": [0, 4.4, 15.5], "look": [0, 2.9, 0], "fov": 40},
+    "two2":   {"pos": [0, 4.6, 14.6], "look": [0, 4.1, 0], "fov": 40},
+    "cliCU":  {"on": "cli", "dist": 7.4, "h": .3, "ty": 3.0, "ly": .05, "fov": 34},
+    "mecCU":  {"on": "mec", "dist": 6.2, "h": .3, "ty": 3.0, "ly": .25, "fov": 34},
+    "cliMed": {"on": "cli", "dist": 10.5, "h": .6, "ty": 3.0, "ly": 1.2, "lx": -.4, "fov": 36},
+    "cliThink": {"on": "cli", "dist": 10.5, "h": .3, "ty": 3.0, "ly": -.35, "fov": 36, "side": .12},
+    "mecFace": {"on": "mec", "dist": 5.6, "h": .15, "ty": 2.95, "fov": 30},
+    "mecWave": {"on": "mec", "dist": 7.6, "h": .2, "ty": 2.8, "fov": 30, "side": .15},
+    "cliFace": {"on": "cli", "dist": 5.6, "h": .15, "ty": 2.95, "fov": 30},
+    "trucks": {"pos": [0, 3.2, 12], "look": [0, 1.0, 0], "fov": 27},
+    "cheer":  {"pos": [0, 3.0, 7.6], "look": [0, 2.75, 0], "fov": 30},
+}
+TRUCKS = [[-2.3, 0, -1.0], [2.3, 0, -1.0]]
 
 
 # ------------------------------------------------------------------ íconos y dibujos
@@ -201,25 +171,6 @@ def car_icon(w=240, body="#ffffff"):
 <path d="M98 26 L74 48 L134 48 L134 26 Z M142 26 L142 48 L194 48 L178 30 Q172 26 164 26 Z" fill="#2c3e50"/>
 <circle class="cw" cx="60" cy="90" r="22" fill="#1b1b1f"/><circle cx="60" cy="90" r="10" fill="#c9d1d9"/>
 <circle class="cw" cx="186" cy="90" r="22" fill="#1b1b1f"/><circle cx="186" cy="90" r="10" fill="#c9d1d9"/></svg>'''
-
-
-def truck_svg():
-    wheel = lambda cx, i: (f'<g id="tkw{i}"><circle cx="{cx}" cy="262" r="58" fill="#1b1b1f"/><circle cx="{cx}" cy="262" r="36" fill="#c9d1d9"/>'
-                           + "".join(f'<rect x="{cx - 5}" y="230" width="10" height="64" rx="4" fill="#8d99a6" transform="rotate({a} {cx} 262)"/>' for a in (0, 60, 120))
-                           + f'<circle cx="{cx}" cy="262" r="10" fill="#5b6773"/></g>')
-    return f'''<svg viewBox="0 0 760 340" width="760" height="340" style="overflow:visible">
-<ellipse cx="380" cy="322" rx="360" ry="16" fill="rgba(0,0,0,.35)"/>
-<path d="M30 252 L30 178 Q30 166 44 166 L258 160 L322 86 Q334 74 352 74 L528 74 Q548 74 560 88 L616 158 L700 166 Q732 170 738 200 L742 252 Z" fill="#f2f5f8" stroke="#8d99a6" stroke-width="4"/>
-<rect x="30" y="158" width="232" height="14" rx="5" fill="#c9d1d9"/>
-<path d="M340 92 L300 160 L424 160 L424 92 Z" fill="#22303f"/><path d="M436 92 L436 160 L596 160 L546 96 Q540 92 530 92 Z" fill="#22303f"/>
-<path d="M430 92 L430 250 M298 160 L298 250 M30 206 L742 206" stroke="#c4ccd4" stroke-width="3"/>
-<path d="M704 184 L738 190 L736 210 L702 206 Z" fill="#ffe680"/><rect x="732" y="212" width="12" height="30" fill="#5b6773"/>
-<rect x="688" y="242" width="62" height="18" rx="7" fill="#8d99a6"/><rect x="18" y="242" width="46" height="18" rx="7" fill="#8d99a6"/>
-<path d="M116 252 A74 74 0 0 1 264 252 Z M548 252 A74 74 0 0 1 696 252 Z" fill="#2a2f36"/>
-{wheel(190, 0)}{wheel(622, 1)}
-<g transform="translate(440 70)"><ellipse cx="-34" cy="-18" rx="36" ry="20" fill="{RED}" transform="rotate(-20 -34 -18)"/><ellipse cx="34" cy="-18" rx="36" ry="20" fill="{RED}" transform="rotate(20 34 -18)"/>
-<circle cx="0" cy="-8" r="16" fill="#b30f00"/><path d="M-6 0 L-30 40 M6 0 L30 40" stroke="{RED}" stroke-width="12" stroke-linecap="round"/></g>
-</svg>'''
 
 
 def gift_svg(c1, c2, w=130):
@@ -291,9 +242,7 @@ HOOK = [("¿Sabías", "sabias"), ("cómo", "como"), ("funciona", "funciona"), ("
         ("de", "de"), ("tu", "un"), ("auto?", "auto")]
 hook_html = " ".join(f'<span class="hw{" yel" if w == "MOTOR" else ""}" id="hw{k}">{w}</span>' for k, (w, _) in enumerate(HOOK))
 S.append(scene(0, f'''
-<svg class="abs" style="left:0;top:0;opacity:.10" width="1080" height="1920">
-  <g fill="#fff">{"".join(f'<rect x="{60 + 170 * (k % 6)}" y="{860 + 200 * (k // 6)}" width="22" height="120" rx="11" transform="rotate({(-25 + 13 * k) % 50 - 25} {71 + 170 * (k % 6)} {920 + 200 * (k // 6)})"/>' for k in range(12))}</g>
-</svg>
+{full3d(0, [(0, "wide", 0), (L[0]["start"] + .1, "two", L[0]["end"] - L[0]["start"] + .4), (W(3, "que") - .08, "cliCU", .22), (L[4]["start"] - .1, "two", .45)])}
 <div class="abs hook" id="hk">{hook_html}</div>
 <svg id="bu0" class="abs" style="left:240px;top:420px" width="600" height="600" viewBox="-300 -300 600 600">
   <path d="{starburst(14, 290, 190)}" fill="{YEL}"/><path d="{starburst(14, 220, 140, .1)}" fill="{ORANGE}"/><path d="{starburst(10, 140, 90, .2)}" fill="{RED}"/>
@@ -303,15 +252,13 @@ S.append(scene(0, f'''
 <div class="abs comic" id="qu0">¡¿QUÉ?!</div>
 {slots_row("hs", 560, [("", "")] * 4)}
 <div class="center" style="top:480px"><span class="kick" id="k4p">4 PALABRAS</span></div>
-{char("mec", "h_mec", 10, 760, 480, 0)}
-{char("cli", "h_cli", 590, 760, 480, 0)}
 '''))
 for k, (_, key) in enumerate(HOOK):
     t = W(0, key) - .05
     A(f'tl.fromTo("#hw{k}", {{opacity:0, y:40, scale:.7}}, {{opacity:1, y:0, scale:1, duration:.25, ease:"back.out(2)"}}, {t:.3f});')
 pulse("#hw4", W(0, "motor") + .2, 1.25)
 # L1 ¿con gasolina?
-pop("#bb0", W(1, "diai") - .05, -4); cue(W(1, "diai") - .05, "pop")
+pop("#bb0", W(1, "diay") - .05, -4); cue(W(1, "diay") - .05, "pop")
 A(f'tl.to("#bb0", {{scale:0, opacity:0, duration:.2}}, {L[2]["start"] - .05:.3f});')
 # L2 explosiones · cien por segundo
 t = W(2, "explosiones") - .05
@@ -319,7 +266,7 @@ A(f'tl.fromTo("#bu0", {{scale:0, rotation:-40}}, {{scale:1, rotation:0, duration
 A(f'tl.to("#bu0", {{rotation:30, duration:{W(3, "que") - t:.3f}, ease:"none"}}, {t + .45:.3f});')
 cue(t, "boom"); shake(0, t + .05, 22)
 A(f'tl.to("#hk", {{opacity:.25, duration:.2}}, {t:.3f});')
-shock("h_cli", t, t + .8, jump=False)
+shock("cli", t, t + .8, jump=False)
 pop("#bn0", W(2, "cien") - .25, -6)
 A(f'tl.fromTo("#cnt0", {{innerText:0}}, {{innerText:100, snap:{{innerText:1}}, duration:.6, ease:"power2.out", immediateRender:false}}, {W(2, "cien") - .25:.3f});')
 cue(W(2, "cien") - .25, "riser", .5); cue(W(2, "cien") + .35, "pop")
@@ -328,7 +275,7 @@ for kk in range(3):
 # L3 ¿¡Qué!?
 A(f'tl.to(["#bu0", "#bn0"], {{scale:0, opacity:0, duration:.18}}, {W(3, "que") - .1:.3f});')
 slam("#qu0", W(3, "que") - .05, 8, 3); cue(W(3, "que") - .05, "boom", .7); shake(0, W(3, "que"), 14)
-shock("h_cli", W(3, "que") - .05, L[3]["end"])
+shock("cli", W(3, "que") - .05, L[3]["end"])
 A(f'tl.to("#hk", {{opacity:1, duration:.2}}, {L[4]["start"] - .2:.3f});')
 fout("#qu0", L[4]["start"] - .1)
 # L4 cuatro palabras
@@ -469,8 +416,15 @@ EASE = {"inout": (lambda u: .5 - .5 * math.cos(math.pi * u), "sine.inOut"), "non
         "out": (lambda u: 1 - (1 - u) ** 2, "power1.out"), "in": (lambda u: u * u, "power1.in")}
 
 
+MOVE_END = [0.0]
+
+
 def move(t0, t1, th1, ease="inout", step=12, extra=()):
     th0 = TH[0]
+    # un movimiento nunca empieza antes de que termine el anterior (si las voces cambian de ritmo)
+    t0 = max(t0, MOVE_END[0])
+    t1 = max(t1, t0 + .12)
+    MOVE_END[0] = t1
     fe, gsap_ease = EASE[ease]
     A(f'tl.fromTo("#crk", {{rotation:{th0:.1f}}}, {{rotation:{th1:.1f}, duration:{t1 - t0:.3f}, ease:"{gsap_ease}", immediateRender:false}}, {t0:.3f});')
     n = max(2, math.ceil(abs(th1 - th0) / step))
@@ -645,15 +599,14 @@ A(f'tl.fromTo("#bike svg", {{rotation:0}}, {{rotation:{th_end - th_at_bike:.1f},
 TQ = [("¿Y", "y"), ("toda", "toda"), ("la", "la"), ("gasolina", "gasolina"), ("se", "se"), ("vuelve", "vuelve"), ("movimiento?", "movimiento")]
 tq_html = " ".join(f'<span class="qw{" yel" if w.startswith("gas") else ""}" id="qw{k}">{w}</span>' for k, (w, _) in enumerate(TQ))
 S.append(scene(2, f'''
+{full3d(2, [(0, "two2", 0), (W(14, "solo") - .1, "cliMed", .3)])}
 <div class="abs qtitle" id="qt2">{tq_html}</div>
 <div class="abs" id="drop2" style="left:400px;top:340px"><svg viewBox="-120 -170 240 300" width="280" height="350"><path d="M0 -160 C60 -70 112 -6 112 50 A112 112 0 0 1 -112 50 C-112 -6 -60 -70 0 -160 Z" fill="#ffb300"/>
 <path d="M-62 30 Q-60 -10 -30 -50" stroke="#fff3c4" stroke-width="14" fill="none" stroke-linecap="round"/><text x="0" y="78" text-anchor="middle" font-family="Inter Display" font-weight="900" font-size="64" fill="{NAVY}">100%</text></svg></div>
 <div class="abs barbox" id="bar2"><div class="seg blu" id="sgB"><span>30%</span></div><div class="seg hot" id="sgR"><span>70%</span></div></div>
 <div class="abs barlab" id="lbB" style="left:90px">MOVIMIENTO</div><div class="abs barlab hot" id="lbR" style="left:520px">CALOR</div>
 <svg id="heat2" class="abs" style="left:420px;top:560px" width="520" height="170" viewBox="0 0 520 170">{"".join(f'<path class="hw2" d="M{40 + 110 * k} 160 q-22 -30 0 -60 q22 -30 0 -60 q-22 -20 0 -40" stroke="#ff6a00" stroke-width="10" fill="none" stroke-linecap="round" opacity=".8"/>' for k in range(5))}</svg>
-<div class="abs comic small" id="so2">¿¡SOLO ESO!?</div>
-{char("mec", "f_mec", 20, 920, 370, 2)}
-{char("cli", "f_cli", 690, 920, 370, 2)}
+<div class="abs comic small" id="so2" style="left:250px;top:500px">¿¡SOLO ESO!?</div>
 '''))
 for k, (_, key) in enumerate(TQ):
     t = W(12, key) - .05
@@ -667,8 +620,9 @@ fin("#lbB", W(13, "treinta"), 15); cue(W(13, "treinta") - .15, "riser", .4); cue
 A(f'tl.fromTo("#sgR", {{scaleX:0}}, {{scaleX:1, duration:.6, ease:"power3.out", immediateRender:true}}, {W(13, "resto") - .1:.3f});')
 fin("#lbR", W(13, "calor") - .1, 15); cue(W(13, "calor") - .1, "boom", .5)
 A(f'tl.fromTo("#heat2 .hw2", {{y:40, opacity:0}}, {{y:-40, opacity:.85, duration:.7, stagger:.1, repeat:3, ease:"sine.out", immediateRender:true}}, {W(13, "calor") - .05:.3f});')
+A(f'tl.to("#drop2", {{scale:0, opacity:0, duration:.18}}, {W(14, "solo") - .2:.3f});')
 slam("#so2", W(14, "solo") - .08, -7, 2.6); cue(W(14, "solo") - .08, "boom", .6); shake(2, W(14, "solo"), 12)
-shock("f_cli", W(14, "solo") - .08, L[14]["end"] + .2)
+shock("cli", W(14, "solo") - .08, L[14]["end"] + .2)
 
 # ================================================================== 3 · DIÉSEL + "COMENTA PARTE 2"
 typed = "".join(f'<span class="ch" id="ch{k}">{c if c != " " else "&nbsp;"}</span>' for k, c in enumerate("parte 2"))
@@ -681,7 +635,7 @@ S.append(scene(3, f'''
 <div class="abs cmtarrow" id="ar3">COMENTA ➜</div>
 {pip("mec", "d_mec", 3)}
 '''))
-pop("#k3", W(15, "disel") - .15); cue(W(15, "disel") - .15, "pop")
+pop("#k3", W(15, "diesel") - .15); cue(W(15, "diesel") - .15, "pop")
 fin("#plug3", W(15, "siquiera") - .2, -40); cue(W(15, "siquiera") - .2, "whoosh", .6)
 slam("#no3", W(15, "bujia") - .02, 0, 2.2); cue(W(15, "bujia") - .02, "boom", .7); shake(3, W(15, "bujia") + .05, 14)
 pop("#q3", W(15, "como") - .1, 0); cue(W(15, "como") - .1, "pop")
@@ -699,12 +653,14 @@ pop("#ar3", W(15, "comenta"), 0); A(f'tl.to("#ar3", {{x:24, duration:.25, yoyo:t
 TW = [("¿Y", "y"), ("DÓNDE", "donde"), ("LO", "lo"), ("ATIENDEN", "atienden"), ("COMO", "como"), ("SE", "se"), ("MERECE?", "merece")]
 tw_html = " ".join(f'<span class="qw{" yel" if w in ("DÓNDE", "MERECE?") else ""}" id="tw{k}">{w}</span>' for k, (w, _) in enumerate(TW))
 S.append(scene(4, f'''
+{full3d(4, [(0, "cliThink", 0)])}
 <div class="center" style="top:200px"><span class="chip ok" id="ok4">✓ YA ENTENDÍ MI MOTOR</span></div>
 <div class="abs qtitle big" id="qt4" style="top:330px">{tw_html}</div>
 <div class="abs" id="tb4" style="left:700px;top:590px"><svg viewBox="0 0 240 200" width="240" height="200"><ellipse cx="120" cy="90" rx="115" ry="80" fill="#fff"/><circle cx="40" cy="178" r="14" fill="#fff"/><circle cx="18" cy="196" r="7" fill="#fff"/>
 <g transform="translate(64 52) scale(.5)">{car_icon(220, BLUE)[car_icon(220, BLUE).index(">") + 1:-6]}</g><path d="M178 78 a14 14 0 0 1 24 -12 a14 14 0 0 1 24 12 l-24 26 z" fill="#ff2d55" transform="translate(-24 4)"/></svg></div>
-{char("cli", "q_cli", 250, 660, 580, 4)}
 '''))
+act("cli", "thumb", SC[4][0], W(16, "donde") - .3)
+act("cli", "think", W(16, "donde") - .1, L[16]["end"] + .3)
 pop("#ok4", W(16, "entendi") - .15); cue(W(16, "entendi") - .15, "ding", .7)
 for k, (_, key) in enumerate(TW):
     t = W(16, key) - .05
@@ -721,16 +677,16 @@ S.append(scene(5, f'''
 <div class="photo bleed" id="ph5"><img src="assets/photos/gas-si.jpg" id="ph5i"></div><div class="tint"></div>
 {center(190, "¡EN GASOTICA!", "brand", "en5")}
 <div class="center" style="top:400px"><span class="chip stars" id="st5">{"".join(STAR5.format(w=46) for _ in range(5))}<b>LA MEJOR ATENCIÓN</b></span></div>
-<div class="abs prize" id="pz5"><span id="pz5a">PARTICIPA POR UNA</span><b id="pz5b">ISUZU D-MAX</b></div>
-<div class="abs" id="tk5" style="left:160px;top:780px">{truck_svg()}</div>
+<div class="abs prize" id="pz5"><span id="pz5a">PARTICIPA POR <u>DOS</u></span><b id="pz5b">ISUZU D-MAX<em id="pz5c">2027</em></b></div>
+<div class="abs" id="tk5" style="left:0;top:700px">{view3d("tkc", "trucks", 5, 1080, 560, [(0, "trucks", 0)], "width:1080px;height:560px;position:relative", drift=0)}</div>
 <div class="abs" id="gf0" style="left:30px;top:960px">{gift_svg(RED, YEL, 140)}</div>
 <div class="abs" id="gf1" style="left:900px;top:930px">{gift_svg(BLUE, YEL, 130)}</div>
 <div class="abs" id="gf2" style="left:820px;top:1040px">{gift_svg(YEL, RED, 110)}</div>
 <div class="center" style="top:1180px"><span class="chip more" id="mp5">+ MUCHOS PREMIOS MÁS</span></div>
-<div class="abs fine" id="fn5">*Aplican condiciones. Consulta el reglamento de la promoción en tu estación Gasotica.</div>
+<div class="abs fine" id="fn5">*Imágenes ilustrativas. Aplican condiciones. Consulta el reglamento de la promoción en tu estación Gasotica.</div>
 {confetti}
-{char("cli", "p_cli", 300, 1500, 480, 5)}
-<div class="abs comic small" id="vy5" style="left:600px;top:930px">¡VOY YA!</div>
+<div class="abs" id="p_cli" style="left:160px;top:1960px">{view3d("pcc", "cheer", 5, 760, 760, [(0, "cheer", 0)], "width:760px;height:760px;position:relative", drift=.2)}</div>
+<div class="abs comic small" id="vy5" style="left:580px;top:985px">¡VOY YA!</div>
 '''))
 S5 = SC[5][0]
 A(f'tl.fromTo("#ph5i", {{scale:1.25}}, {{scale:1.05, duration:{SC[5][1] - S5:.3f}, ease:"none", immediateRender:false}}, {S5:.3f});')
@@ -738,23 +694,29 @@ slam("#en5", W(17, "gasotica") - .1, -3, 3); cue(W(17, "gasotica") - .1, "boom")
 pop("#st5", W(17, "mejor") - .15); cue(W(17, "mejor") - .15, "sparkle")
 A(f'tl.from("#st5 svg", {{scale:0, rotation:-90, stagger:.07, duration:.3, ease:"back.out(3)"}}, {W(17, "mejor"):.3f});')
 fin("#pz5a", W(17, "participas") - .1, 20)
+A(f'tl.fromTo("#pz5a u", {{scale:1}}, {{scale:1.35, duration:.14, yoyo:true, repeat:1, immediateRender:false}}, {W(17, "dos") - .05:.3f});')
 slam("#pz5b", W(17, "isuzu") - .1, -2, 2.4); cue(W(17, "isuzu") - .1, "boom", .8)
+try:
+    t27 = W(17, "dos", 1) - .08   # "...Di Max dos mil veintisiete"
+except KeyError:
+    t27 = W(17, "isuzu") + .35
+slam("#pz5c", t27, 8, 3); cue(t27, "pop")
 A(f'tl.fromTo("#tk5", {{x:1100}}, {{x:0, duration:.7, ease:"power3.out"}}, {W(17, "participas"):.3f});'); cue(W(17, "participas"), "swipe")
-A(f'tl.set(["#tkw0", "#tkw1"], {{transformOrigin:"50% 50%"}}, 0);')
-A(f'tl.fromTo(["#tkw0", "#tkw1"], {{rotation:-720}}, {{rotation:0, duration:.7, ease:"power3.out", immediateRender:false}}, {W(17, "participas"):.3f});')
 for k in range(3):
     pop(f"#gf{k}", W(17, "premios") - .15 + k * .1, (-1) ** k * 8); cue(W(17, "premios") - .15 + k * .1, "pop")
 pop("#mp5", W(17, "muchos") - .1); fin("#fn5", W(17, "isuzu"), 10)
 for k in range(46):
     A(f'tl.fromTo("#cf{k}", {{y:0, rotation:0}}, {{y:{1500 + (k * 37) % 400}, rotation:{(k * 97) % 720 - 360}, x:{(k * 53) % 160 - 80}, duration:{1.8 + (k % 7) * .15:.2f}, ease:"power1.in", immediateRender:false}}, {W(17, "premios") - .1 + (k % 9) * .05:.3f});')
 cue(W(17, "premios") - .1, "sparkle")
-# L18 · ¿¡Una D-Max!? ¡Voy ya!
+# L18 · ¿¡Dos D-Max!? ¡Voy ya!
 t18 = L[18]["start"] - .15
 A(f'tl.to(["#en5", "#st5", "#mp5", "#gf0", "#gf1", "#gf2"], {{opacity:0, duration:.2}}, {t18:.3f});')
 A(f'tl.to("#pz5", {{y:-250, duration:.35, ease:"power2.inOut"}}, {t18:.3f});')
+A(f'tl.to("#fn5", {{y:-375, duration:.35, ease:"power2.inOut"}}, {t18:.3f});')
 A(f'tl.to("#tk5", {{y:-300, scale:.82, duration:.35, ease:"power2.inOut"}}, {t18:.3f});')
-A(f'tl.to("#p_cli", {{y:-760, duration:.4, ease:"back.out(1.4)"}}, {t18:.3f});'); cue(t18, "whoosh")
-shock("p_cli", W(18, "una") - .05, W(18, "voy") - .1)
+A(f'tl.to("#p_cli", {{y:-960, duration:.4, ease:"back.out(1.4)"}}, {t18:.3f});'); cue(t18, "whoosh")
+act("cli2", "shock", L[18]["words"][0]["s"] - .05, W(18, "voy") - .15)
+act("cli2", "cheer", W(18, "voy") - .1, SC[5][1] + .1)
 A(f'tl.fromTo("#tk5", {{rotation:0}}, {{rotation:-2, duration:.08, yoyo:true, repeat:5, immediateRender:false}}, {W(18, "di"):.3f});')
 slam("#vy5", W(18, "voy") - .08, 8, 2.6); cue(W(18, "voy") - .08, "boom", .6)
 
@@ -765,8 +727,9 @@ S.append(scene(6, f'''
 <div class="abs card" id="ig6" style="top:740px">{ig_icon(170)}<div class="cinfo"><small>Instagram</small><b>@gasotica</b></div><div class="follow" id="igb"><span id="igb1">Seguir</span><span id="igb2">Siguiendo ✓</span></div></div>
 <div class="abs" id="cur6" style="left:1100px;top:1200px">{CURSOR}</div>
 <div class="center" style="top:1080px"><span class="sub6" id="pt6">para no perderte la <b>PARTE 2</b></span></div>
-{pip("mec", "s_mec", 6)}
+{pip("mec", "s_mec", 6, x=390, y=1170, size=300, shot="mecWave")}
 '''))
+act("mec", "wave", L[19]["start"], L[19]["end"] + .4)
 slam("#sg6", W(19, "siguenos") - .08, -2, 2.4); cue(W(19, "siguenos") - .08, "boom", .6)
 A(f'tl.fromTo("#fb6", {{x:-1100}}, {{x:0, duration:.45, ease:"power3.out"}}, {W(19, "facebook") - .15:.3f});'); cue(W(19, "facebook") - .15, "swipe")
 A(f'tl.fromTo("#ig6", {{x:1100}}, {{x:0, duration:.45, ease:"power3.out"}}, {W(19, "instagram") - .15:.3f});'); cue(W(19, "instagram") - .15, "swipe")
@@ -846,13 +809,6 @@ for k in range(5):
 fin("#hd7", tg + .8, 30); cue(tg + .9, "chime")
 A(f'tl.fromTo("#lgw", {{y:0}}, {{y:-12, duration:1, yoyo:true, repeat:3, ease:"sine.inOut", immediateRender:false}}, {tg + .6:.3f});')
 
-# ------------------------------------------------------------------ personajes: labios, parpadeos
-LINES_BY_SCN = {k: list(range(a, b + 1)) for k, (a, b) in enumerate(GROUPS)}
-for p, kind, scn in INST:
-    A(f'tl.set("#{p}m", {{scaleY:.18, transformOrigin:"50% 50%"}}, 0); tl.set(["#{p}e", "#{p}k", "#{p}b"], {{transformOrigin:"50% 50%"}}, 0);')
-    talk(p, kind, LINES_BY_SCN[scn])
-    blinks(p, SC[scn][0], SC[scn][1], seed=len(p) + scn)
-
 # ------------------------------------------------------------------ cortes, barra de progreso
 for k in range(len(SC)):
     s, e = SC[k]
@@ -879,7 +835,15 @@ html, body {{ width:1080px; height:1920px; overflow:hidden; background:{NAVY}; }
 .center {{ position:absolute; left:0; width:1080px; text-align:center; }}
 .center > span {{ display:inline-block; }}
 .yel {{ color:{YEL}; }}
-.char {{ position:absolute; transform-origin:50% 100%; }}
+.cv3 {{ position:absolute; display:block; }}
+.pipc .cv3 {{ position:static; }}
+.shade3 {{ position:absolute; left:0; top:0; width:1080px; height:1920px; pointer-events:none;
+  background:linear-gradient(180deg, rgba(6,18,44,.9) 0%, rgba(6,18,44,.62) 30%, rgba(6,18,44,0) 50%, rgba(6,18,44,0) 70%, rgba(6,18,44,.5) 100%); }}
+.illus {{ position:absolute; right:40px; bottom:8px; font-size:22px; font-weight:700; color:rgba(255,255,255,.8); text-shadow:0 2px 4px rgba(0,0,0,.6); }}
+.prize u {{ text-decoration:none; display:inline-block; color:{YEL}; }}
+.prize b {{ position:relative; }}
+.prize em {{ position:absolute; right:-34px; top:-38px; font-style:normal; font-size:56px; color:#fff; background:{RED}; padding:4px 18px 8px; border-radius:16px;
+  box-shadow:0 8px 0 rgba(0,0,0,.3); transform:rotate(8deg); }}
 .pip {{ position:absolute; width:190px; z-index:6; transform-origin:50% 50%; }}
 .pipc {{ width:190px; height:190px; border-radius:50%; overflow:hidden; border:7px solid {YEL}; background:#6fb7ff; box-shadow:0 10px 0 rgba(0,0,0,.3); }}
 .pipl {{ margin:10px auto 0; width:max-content; font-weight:900; font-size:24px; letter-spacing:.08em; background:{NAVY}; padding:5px 14px; border-radius:10px; }}
@@ -951,7 +915,7 @@ html, body {{ width:1080px; height:1920px; overflow:hidden; background:{NAVY}; }
 .prize span {{ display:inline-block; font-weight:900; font-size:56px; letter-spacing:.06em; }}
 .prize b {{ display:block; margin:12px auto 0; width:max-content; font-family:"Inter Display"; font-weight:900; font-size:132px; color:{NAVY}; background:{YEL};
   padding:6px 40px 14px; border-radius:30px; box-shadow:0 14px 0 rgba(0,0,0,.35); }}
-.fine {{ left:60px; top:1290px; width:960px; text-align:center; font-size:26px; font-weight:600; color:rgba(255,255,255,.85); }}
+.fine {{ left:60px; top:1290px; width:960px; text-align:center; font-size:26px; font-weight:600; color:rgba(255,255,255,.92); z-index:8; text-shadow:0 2px 3px #000, 0 0 8px rgba(0,0,0,.8); }}
 .cf {{ position:absolute; border-radius:4px; z-index:9; }}
 .card {{ left:70px; width:880px; height:260px; background:#fff; border-radius:40px; display:flex; align-items:center; gap:34px; padding:0 40px;
   box-shadow:0 16px 0 rgba(0,0,0,.3); color:{NAVY}; }}
@@ -965,6 +929,14 @@ html, body {{ width:1080px; height:1920px; overflow:hidden; background:{NAVY}; }
 .handles {{ display:inline-flex; align-items:center; gap:18px; background:rgba(255,255,255,.12); padding:14px 30px; border-radius:999px; }}
 .handles b {{ font-family:"Inter Display"; font-weight:900; font-size:58px; margin-left:8px; }}
 '''
+
+_lw = {"mec": [], "cli": []}
+for ln in L:
+    _lw[ln["who"]] += [[round(w["s"], 3), round(w["e"], 3)] for w in ln["words"]]
+STAGE_JSON = json.dumps({
+    "speech": _lw, "lines": [[ln["who"], round(ln["start"], 3), round(ln["end"], 3)] for ln in L],
+    "acts": ACTS, "views": VIEWS, "shots": SHOTS, "trucks": TRUCKS,
+    "truckAnim": {"t0": round(W(17, "participas"), 3)}}, separators=(",", ":"))
 
 HTML = f'''<!doctype html>
 <html lang="es" data-resolution="portrait">
@@ -980,11 +952,17 @@ HTML = f'''<!doctype html>
 <div id="root" data-composition-id="main" data-start="0" data-duration="{DUR:.3f}" data-width="1080" data-height="1920">
 <div id="bg" class="clip" data-start="0" data-duration="{DUR:.3f}" data-track-index="0"><div id="stripes"></div></div>
 {"".join(S)}
+<script>window.STAGE = {STAGE_JSON};</script>
+<script src="vendor/three.min.js"></script>
+<script src="js/chars3d.js"></script>
+<script src="js/set3d.js"></script>
+<script src="js/stage3d.js"></script>
 <div id="progc" class="clip" data-start="0" data-duration="{DUR:.3f}" data-track-index="3"><div id="prog"></div></div>
 </div>
 <script>
 gsap.registerPlugin(SplitText, ScrambleTextPlugin);
 const tl = gsap.timeline({{ paused: true }});
+tl.fromTo(window.stageDriver, {{t:0}}, {{t:{DUR:.3f}, duration:{DUR:.3f}, ease:"none", immediateRender:true}}, 0);
 {chr(10).join(js)}
 window.__timelines = window.__timelines || {{}};
 window.__timelines["main"] = tl;
@@ -1001,11 +979,12 @@ tl.seek(0);
     "cues": sorted(CUES, key=lambda c: c["t"])}, indent=1))
 
 # ------------------------------------------------------------------ subtítulos (libass)
-SAY = {"D-Max": "Di Max", "Diay": "Diai", "diésel": "dísel"}
+# mismas sustituciones que usó build_audio.py para pronunciar (cada token del texto -> palabras habladas)
+SAY = json.loads((P / "script.json").read_text()).get("say", {})
 KEY = {"motor", "combustion", "explosiones", "cien", "que", "cuatro", "palabras", "pistones", "jeringa", "chupa", "aprieta",
        "explota", "sopla", "diez", "bujia", "chispa", "dos", "mil", "grados", "empujon", "escape", "gases", "ciguenal", "giro",
        "bici", "mitad", "treinta", "ciento", "calor", "solo", "diesel", "parte", "gasotica", "mejor", "atencion", "isuzu",
-       "dmax", "premios", "facebook", "instagram", "voy"}
+       "dmax", "premios", "facebook", "instagram", "voy", "2027"}
 CAP_BASE = {"mec": "&H00FFFFFF&", "cli": "&H00FFE08A&"}
 
 

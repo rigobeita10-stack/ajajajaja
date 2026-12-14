@@ -3,8 +3,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 PY=/root/videotools/bin/python
+TTS_PY=/root/tts-venv/bin/python   # torch + Chatterbox + faster-whisper (voces)
 mkdir -p build renders
-[ "${SKIP_AUDIO:-0}" = 1 ] || $PY build_audio.py
+[ "${SKIP_AUDIO:-0}" = 1 ] || $TTS_PY -I build_audio.py
 [ -f data/logo.json ] || $PY trace_logo.py
 $PY build_scenes.py
 $PY build_music.py

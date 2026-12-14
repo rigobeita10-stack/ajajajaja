@@ -6,7 +6,7 @@
  },
  "rate": "+28%",
  "lead": 0.3,
- "gap": 0.08,
+ "gap": 0.12,
  "outro": 4.6,
  "lines": [
   {
@@ -19,11 +19,13 @@
   },
   {
    "who": "mec",
-   "text": "Con explosiones. Unas cien por segundo."
+   "text": "Con explosiones. Unas cien por segundo.",
+   "exaggeration": 0.75
   },
   {
    "who": "cli",
-   "text": "¿¡Qué!? ¿Y yo voy sentada encima de eso?"
+   "text": "¿¡Qué!? ¿Y yo voy sentada encima de eso?",
+   "exaggeration": 0.95
   },
   {
    "who": "mec",
@@ -48,7 +50,8 @@
   {
    "who": "mec",
    "text": "Tres: ¡explota! La bujía tira una chispa, la mezcla se enciende a más de dos mil grados y empuja el pistón hacia abajo. ¡Ese empujón mueve tu auto!",
-   "pause": 0.2
+   "pause": 0.2,
+   "exaggeration": 0.75
   },
   {
    "who": "mec",
@@ -74,7 +77,8 @@
   {
    "who": "cli",
    "text": "¿¡Solo eso!?",
-   "pause": 0.2
+   "pause": 0.2,
+   "exaggeration": 0.95
   },
   {
    "who": "mec",
@@ -87,12 +91,14 @@
   },
   {
    "who": "mec",
-   "text": "¡En Gasotica! La mejor atención… y además, participas por una Isuzu D-Max y muchos premios más."
+   "text": "¡En Gasotica! La mejor atención… y además, participas por dos Isuzu D-Max 2027 y muchos premios más.",
+   "exaggeration": 0.75
   },
   {
    "who": "cli",
-   "text": "¿¡Una D-Max!? ¡Voy ya!",
-   "pause": 0.2
+   "text": "¿¡Dos D-Max!? ¡Voy ya!",
+   "pause": 0.2,
+   "exaggeration": 0.95
   },
   {
    "who": "mec",
@@ -105,5 +111,22 @@
   "Relación de compresión típica en motores de gasolina: 9:1 a 12:1",
   "Eficiencia térmica típica de un motor de gasolina: 20 % a 35 %",
   "Redes: https://www.facebook.com/gasotica/ · https://www.instagram.com/gasotica/ (enlazadas desde grupogasotica.com)"
- ]
+ ],
+ "say": {
+  "D-Max": "Di Max",
+  "2027": "dos mil veintisiete"
+ },
+ "tts": {
+  "engine": "chatterbox-multilingual",
+  "ref": {
+   "mec": "es-CR-JuanNeural",
+   "cli": "es-CR-MariaNeural"
+  },
+  "exaggeration": {
+   "mec": 0.55,
+   "cli": 0.7
+  },
+  "cfg_weight": 0.4,
+  "tempo": 1.0
+ }
 }
