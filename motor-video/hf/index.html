@@ -59,6 +59,7 @@ html, body { width:1080px; height:1920px; overflow:hidden; background:#0a1f44; }
 .badge b { display:block; white-space:nowrap; font-family:"Inter Display"; font-weight:900; font-size:72px; }
 .badge small { display:block; font-weight:900; font-size:26px; margin-top:4px; }
 .badge.hot { background:#ff8a00; color:#fff; }
+.badge.hot b { font-size:58px; }
 .force { z-index:8; text-align:center; }
 .force span { display:block; font-weight:900; font-size:30px; color:#fff200; text-shadow:0 3px 0 #0a1f44; }
 .glowring { width:370px; height:370px; border-radius:50%; border:8px solid #fff200; box-shadow:0 0 40px #fff200; }
@@ -79,7 +80,7 @@ html, body { width:1080px; height:1920px; overflow:hidden; background:#0a1f44; }
 .cmt b { font-size:30px; color:#666; }
 .ctx { font-family:"Inter Display"; font-weight:900; font-size:64px; display:flex; align-items:center; }
 .ctx i { display:inline-block; width:6px; height:62px; background:#016ed7; margin-left:6px; }
-.cmtarrow { left:660px; top:880px; font-weight:900; font-size:44px; color:#fff200; text-shadow:0 4px 0 rgba(0,0,0,.4); }
+.cmtarrow { left:640px; top:915px; font-weight:900; font-size:44px; color:#fff200; text-shadow:0 4px 0 rgba(0,0,0,.4); }
 .chip { display:inline-flex; align-items:center; gap:10px; font-weight:900; font-size:44px; padding:14px 30px; border-radius:999px; background:#fff; color:#0a1f44;
   box-shadow:0 10px 0 rgba(0,0,0,.3); }
 .chip.ok { background:#2ecc71; color:#fff; }
@@ -207,7 +208,7 @@ html, body { width:1080px; height:1920px; overflow:hidden; background:#0a1f44; }
 <div class="abs tag " id="tgB" style="left:40px;top:844px">BIELA</div>
 <div class="abs tag yel" id="tgC" style="left:40px;top:1040px">CIGÜEÑAL</div>
 <div class="abs badge" id="bx10" style="left:760px;top:560px"><b>10×</b><small>más chico</small></div>
-<div class="abs badge hot" id="btc" style="left:740px;top:690px"><b>+2.000 °C</b><small>dentro del cilindro</small></div>
+<div class="abs badge hot" id="btc" style="left:690px;top:690px"><b>+2.000 °C</b><small>dentro del cilindro</small></div>
 <div class="abs force" id="frz" style="left:480px;top:590px"><svg viewBox="0 0 120 150" width="120" height="150"><path d="M40 0 H80 V80 H112 L60 146 L8 80 H40 Z" fill="#fff200" stroke="#0a1f44" stroke-width="6"/></svg><span>FUERZA</span></div>
 <div class="abs" id="car1" style="left:780px;top:1010px"><svg viewBox="0 0 240 120" width="240" height="120">
 <path d="M10 86 L12 62 Q14 52 26 50 L64 46 L92 22 Q100 16 112 16 L164 16 Q176 16 184 26 L204 48 L222 52 Q232 56 232 68 L232 86 Z" fill="#ffffff"/>
@@ -691,7 +692,7 @@ tl.to("#pis", {y:259.34, duration:0.0367, ease:"none"}, 36.3873);tl.to("#rod", {
 tl.to("#pis", {y:259.87, duration:0.0367, ease:"none"}, 36.4240);tl.to("#rod", {y:259.87, rotation:-1.16, duration:0.0367, ease:"none"}, 36.4240);tl.to("#gas", {scaleY:0.9995, duration:0.0367, ease:"none"}, 36.4240);
 tl.to("#pis", {y:259.99, duration:0.0367, ease:"none"}, 36.4607);tl.to("#rod", {y:259.99, rotation:-0.29, duration:0.0367, ease:"none"}, 36.4607);tl.to("#gas", {scaleY:1.0000, duration:0.0367, ease:"none"}, 36.4607);
 tl.to("#pis", {y:260.00, duration:0.0367, ease:"none"}, 36.4973);tl.to("#rod", {y:260.00, rotation:-0.00, duration:0.0367, ease:"none"}, 36.4973);tl.to("#gas", {scaleY:1.0000, duration:0.0367, ease:"none"}, 36.4973);
-tl.to("#gas", {backgroundColor:"rgba(255,120,0,.45)", duration:0.4}, 36.534);
+tl.to("#gas", {backgroundColor:"rgba(255,150,40,.72)", duration:0.4}, 36.534);
 tl.to(["#tgJ", "#btc"], {opacity:0, duration:.2}, 37.935);
 tl.fromTo("#car1", {x:340}, {x:0, duration:.5, ease:"power3.out"}, 38.511);
 tl.to("#car1 .cw", {rotation:720, transformOrigin:"50% 50%", duration:.9, ease:"power2.out"}, 38.511);
@@ -975,6 +976,7 @@ tl.fromTo("#no3", {scale:2.2, opacity:0, rotation:-12}, {scale:1, opacity:1, rot
 tl.fromTo("#in3", {x:0}, {x:14, duration:.035, yoyo:true, repeat:7, ease:"sine.inOut", immediateRender:false}, 65.886);
 tl.fromTo("#q3", {scale:0, rotation:-18}, {scale:1, rotation:0, duration:0.42, ease:"back.out(2.4)"}, 66.886);
 tl.to(["#plug3", "#no3"], {scale:.7, y:-60, duration:.35}, 66.886);
+tl.to(["#plug3", "#no3"], {scale:.55, y:-110, duration:.35, ease:"power2.inOut"}, 68.749); tl.to("#q3", {y:-150, scale:.9, duration:.35, ease:"power2.inOut"}, 68.749);
 tl.fromTo("#cm3", {y:300, opacity:0}, {y:0, opacity:1, duration:.4, ease:"back.out(1.4)"}, 68.799);
 tl.from("#ch0", {opacity:0, duration:.01}, 69.692);
 tl.from("#ch1", {opacity:0, duration:.01}, 69.777);

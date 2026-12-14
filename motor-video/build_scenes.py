@@ -435,7 +435,7 @@ S.append(scene(1, f'''
 {tag("tgB", "BIELA", 40, 844)}
 {tag("tgC", "CIGÜEÑAL", 40, 1040, "yel")}
 <div class="abs badge" id="bx10" style="left:760px;top:560px"><b>10×</b><small>más chico</small></div>
-<div class="abs badge hot" id="btc" style="left:740px;top:690px"><b>+2.000 °C</b><small>dentro del cilindro</small></div>
+<div class="abs badge hot" id="btc" style="left:690px;top:690px"><b>+2.000 °C</b><small>dentro del cilindro</small></div>
 <div class="abs force" id="frz" style="left:480px;top:590px"><svg viewBox="0 0 120 150" width="120" height="150"><path d="M40 0 H80 V80 H112 L60 146 L8 80 H40 Z" fill="{YEL}" stroke="{NAVY}" stroke-width="6"/></svg><span>FUERZA</span></div>
 <div class="abs" id="car1" style="left:780px;top:1010px">{car_icon(240)}</div>
 <div class="abs" id="syr" style="left:830px;top:470px">{syringe}<div class="slab">JERINGA</div></div>
@@ -599,7 +599,7 @@ A(f'tl.fromTo("#frz", {{y:0, opacity:0, scale:.6}}, {{y:30, opacity:1, scale:1, 
 A(f'tl.to("#frz", {{y:260, opacity:0, duration:.55, ease:"power2.in"}}, {t_p + .12:.3f});')
 fire(t_p, 1, .3); cue(t_p, "boom"); shake(1, t_p + .05, 22)
 move(t_p, t_p + .55, 1260, "out")
-gas(t_p + .55, "rgba(255,120,0,.45)", .4)
+gas(t_p + .55, "rgba(255,150,40,.72)", .4)
 A(f'tl.to(["#tgJ", "#btc"], {{opacity:0, duration:.2}}, {W(8, "ese") - .2:.3f});')
 A(f'tl.fromTo("#car1", {{x:340}}, {{x:0, duration:.5, ease:"power3.out"}}, {W(8, "mueve") - .25:.3f});'); cue(W(8, "mueve") - .25, "swipe")
 A(f'tl.to("#car1 .cw", {{rotation:720, transformOrigin:"50% 50%", duration:.9, ease:"power2.out"}}, {W(8, "mueve") - .25:.3f});')
@@ -686,6 +686,7 @@ fin("#plug3", W(15, "siquiera") - .2, -40); cue(W(15, "siquiera") - .2, "whoosh"
 slam("#no3", W(15, "bujia") - .02, 0, 2.2); cue(W(15, "bujia") - .02, "boom", .7); shake(3, W(15, "bujia") + .05, 14)
 pop("#q3", W(15, "como") - .1, 0); cue(W(15, "como") - .1, "pop")
 A(f'tl.to(["#plug3", "#no3"], {{scale:.7, y:-60, duration:.35}}, {W(15, "como") - .1:.3f});')
+A(f'tl.to(["#plug3", "#no3"], {{scale:.55, y:-110, duration:.35, ease:"power2.inOut"}}, {W(15, "comenta") - .2:.3f}); tl.to("#q3", {{y:-150, scale:.9, duration:.35, ease:"power2.inOut"}}, {W(15, "comenta") - .2:.3f});')
 A(f'tl.fromTo("#cm3", {{y:300, opacity:0}}, {{y:0, opacity:1, duration:.4, ease:"back.out(1.4)"}}, {W(15, "comenta") - .15:.3f});'); cue(W(15, "comenta") - .15, "whoosh")
 for k in range(7):
     t = W(15, "parte") + k * .085
@@ -914,6 +915,7 @@ html, body {{ width:1080px; height:1920px; overflow:hidden; background:{NAVY}; }
 .badge b {{ display:block; white-space:nowrap; font-family:"Inter Display"; font-weight:900; font-size:72px; }}
 .badge small {{ display:block; font-weight:900; font-size:26px; margin-top:4px; }}
 .badge.hot {{ background:{ORANGE}; color:#fff; }}
+.badge.hot b {{ font-size:58px; }}
 .force {{ z-index:8; text-align:center; }}
 .force span {{ display:block; font-weight:900; font-size:30px; color:{YEL}; text-shadow:0 3px 0 {NAVY}; }}
 .glowring {{ width:370px; height:370px; border-radius:50%; border:8px solid {YEL}; box-shadow:0 0 40px {YEL}; }}
@@ -934,7 +936,7 @@ html, body {{ width:1080px; height:1920px; overflow:hidden; background:{NAVY}; }
 .cmt b {{ font-size:30px; color:#666; }}
 .ctx {{ font-family:"Inter Display"; font-weight:900; font-size:64px; display:flex; align-items:center; }}
 .ctx i {{ display:inline-block; width:6px; height:62px; background:{BLUE}; margin-left:6px; }}
-.cmtarrow {{ left:660px; top:880px; font-weight:900; font-size:44px; color:{YEL}; text-shadow:0 4px 0 rgba(0,0,0,.4); }}
+.cmtarrow {{ left:640px; top:915px; font-weight:900; font-size:44px; color:{YEL}; text-shadow:0 4px 0 rgba(0,0,0,.4); }}
 .chip {{ display:inline-flex; align-items:center; gap:10px; font-weight:900; font-size:44px; padding:14px 30px; border-radius:999px; background:#fff; color:{NAVY};
   box-shadow:0 10px 0 rgba(0,0,0,.3); }}
 .chip.ok {{ background:#2ecc71; color:#fff; }}
