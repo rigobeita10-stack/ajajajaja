@@ -1,0 +1,149 @@
+{
+ "title": "¿Sabías cómo funciona el motor de tu auto? · Gasotica (v3)",
+ "voices": {
+  "mec": "es-CR-JuanNeural",
+  "cli": "es-CR-MariaNeural"
+ },
+ "rate": "+28%",
+ "lead": 0.3,
+ "gap": 0.08,
+ "outro": 4.8,
+ "lines": [
+  {
+   "who": "mec",
+   "text": "¿Sabías cómo funciona el motor a combustión de un auto?"
+  },
+  {
+   "who": "cli",
+   "text": "Diay… ¿con gasolina?"
+  },
+  {
+   "who": "mec",
+   "text": "Con explosiones. Unas cien por segundo.",
+   "exaggeration": 0.75
+  },
+  {
+   "who": "cli",
+   "text": "¿¡Qué!? ¿Y yo voy sentada encima de eso?",
+   "exaggeration": 0.95
+  },
+  {
+   "who": "mec",
+   "text": "Ven, te lo enseño por dentro. Son cuatro palabras.",
+   "pause": 0.14
+  },
+  {
+   "who": "mec",
+   "text": "Adentro hay pistones que suben y bajan, como una jeringa.",
+   "pause": 0.14
+  },
+  {
+   "who": "mec",
+   "text": "Uno: ¡chupa! El pistón baja y chupa aire con gasolina.",
+   "pause": 0.14
+  },
+  {
+   "who": "mec",
+   "text": "Dos: ¡aprieta! Sube y la aprieta en un espacio diez veces más chico.",
+   "pause": 0.14
+  },
+  {
+   "who": "mec",
+   "text": "Tres: ¡explota! La bujía tira una chispa, y la mezcla se enciende a más de dos mil grados.",
+   "exaggeration": 0.75,
+   "pause": 0.1
+  },
+  {
+   "who": "mec",
+   "text": "¡Ese empujón es el que mueve tu auto!",
+   "exaggeration": 0.75,
+   "pause": 0.14
+  },
+  {
+   "who": "mec",
+   "text": "Cuatro: ¡sopla! Sube otra vez y saca los gases por el escape."
+  },
+  {
+   "who": "cli",
+   "text": "Chupa, aprieta, explota y sopla."
+  },
+  {
+   "who": "mec",
+   "text": "¡Eso! Y el cigüeñal convierte ese sube y baja en giro, como tus piernas en una bici.",
+   "pause": 0.14
+  },
+  {
+   "who": "cli",
+   "text": "¿Y toda la gasolina se vuelve movimiento?"
+  },
+  {
+   "who": "mec",
+   "text": "Ni la mitad: como un treinta por ciento. El resto se va en calor."
+  },
+  {
+   "who": "cli",
+   "text": "¿¡Solo eso!?",
+   "pause": 0.14,
+   "exaggeration": 0.95
+  },
+  {
+   "who": "mec",
+   "text": "Y los diésel ni siquiera tienen bujía. ¿Cómo explotan sin chispa? Comenta: parte dos.",
+   "pause": 0.14
+  },
+  {
+   "who": "cli",
+   "text": "Ya entendí mi motor… ¿y dónde lo atienden como se merece?"
+  },
+  {
+   "who": "mec",
+   "text": "¡En Gasotica! Ahí te dan la mejor atención.",
+   "exaggeration": 0.75,
+   "pause": 0.1
+  },
+  {
+   "who": "mec",
+   "text": "Y además, participas por dos camionetas Isuzu D-Max 2027, ¡y muchos premios más!",
+   "exaggeration": 0.75
+  },
+  {
+   "who": "cli",
+   "text": "¿¡Dos camionetas!? ¡Ya voy para allá!",
+   "exaggeration": 0.9,
+   "pause": 0.14
+  },
+  {
+   "who": "mec",
+   "text": "Síguenos en Facebook e Instagram para no perderte la parte dos."
+  }
+ ],
+ "sources": [
+  "Ciclo de cuatro tiempos (Otto): admisión, compresión, combustión/expansión y escape",
+  "Cien combustiones por segundo: motor de 4 cilindros a 3.000 rpm (cada cilindro enciende una vez cada 2 vueltas)",
+  "Relación de compresión típica en motores de gasolina: 9:1 a 12:1",
+  "Eficiencia térmica típica de un motor de gasolina: 20 % a 35 %",
+  "Redes: https://www.facebook.com/gasotica/ · https://www.instagram.com/gasotica/ (enlazadas desde grupogasotica.com)"
+ ],
+ "say": {
+  "D-Max": "Di Max",
+  "2027": "dos mil veintisiete"
+ },
+ "tts": {
+  "engine": "chatterbox-multilingual",
+  "ref": {
+   "mec": "es-CR-JuanNeural",
+   "cli": "es-CR-MariaNeural"
+  },
+  "exaggeration": {
+   "mec": 0.55,
+   "cli": 0.7
+  },
+  "cfg_weight": 0.4,
+  "tempo": 1.0,
+  "level": 0.11
+ },
+ "tight": [
+  0.16,
+  1.07
+ ]
+}

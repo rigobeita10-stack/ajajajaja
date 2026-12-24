@@ -1,3 +1,7 @@
 build/
 hf/.hyperframes/
 data/*.wav
+v3/data/**/*.wav
+v3/data/*.wav
+v3/hud/.hyperframes/
+__pycache__/

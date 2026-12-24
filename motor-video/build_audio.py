@@ -13,7 +13,7 @@ import asyncio, difflib, hashlib, json, os, re, ssl, subprocess, unicodedata
 from pathlib import Path
 import numpy as np
 
-P = Path(__file__).parent
+P = Path(os.environ.get("MV_ROOT", Path(__file__).parent))   # v3/ reutiliza este script con su propia carpeta
 S = json.loads((P / "script.json").read_text())
 B = P / "build"; B.mkdir(exist_ok=True)
 REF = P / "data" / "ref"; REF.mkdir(parents=True, exist_ok=True)
@@ -105,6 +105,39 @@ def trim(x, sr, thr_db=-42, pad=0.06):
     return x[a:b]
 
 
+def tighten(x, T, sr, gap, tempo):
+    """Recorta los silencios internos a `gap` segundos y acelera un poco sin cambiar el tono."""
+    n = int(.01 * sr); m = len(x) // n
+    db = 20 * np.log10(np.sqrt((x[:m * n].reshape(m, n) ** 2).mean(1)) + 1e-9); q = db < db.max() - 36
+    keep, i = [], 0
+    while i < m:
+        j = i
+        while j < m and q[j] == q[i]:
+            j += 1
+        if q[i] and (j - i) * .01 > gap and i > 0 and j < m:
+            h = int(gap * 50); keep += [(i, i + h), (j - h, j)]
+        else:
+            keep.append((i, j))
+        i = j
+    out, mp, f = [], [], int(.004 * sr)
+    for a, b in keep:
+        s = x[a * n:b * n].copy(); w = np.minimum(1, np.minimum(np.arange(len(s)), np.arange(len(s))[::-1]) / f) if q[a] else 1
+        mp.append((a * .01, sum(map(len, out)) / sr)); out.append(s * w)
+    y = np.concatenate(out); ends = [b * .01 for _, b in keep]
+
+    def tm(t):
+        for (a, o), e in zip(mp, ends):
+            if t <= e:
+                return o + max(0, t - a)
+        return len(y) / sr
+    if tempo != 1:
+        r = subprocess.run(["ffmpeg", "-v", "error", "-f", "f64le", "-ar", str(sr), "-ac", "1", "-i", "-", "-af", f"rubberband=tempo={tempo}:pitchq=quality", "-f", "f64le", "-"], input=y.tobytes(), capture_output=True)
+        if r.returncode:
+            r = subprocess.run(["ffmpeg", "-v", "error", "-f", "f64le", "-ar", str(sr), "-ac", "1", "-i", "-", "-af", f"atempo={tempo}", "-f", "f64le", "-"], input=y.tobytes(), capture_output=True, check=True)
+        y = np.frombuffer(r.stdout, np.float64).copy()
+    return y, [(tm(a) / tempo, tm(b) / tempo) for a, b in T]
+
+
 def main():
     import torch, torchaudio
     import soundfile as sf
@@ -112,10 +145,15 @@ def main():
     from faster_whisper import WhisperModel
     torch.set_num_threads(os.cpu_count() or 4)
     make_refs()
-    tts = ChatterboxMultilingualTTS.from_pretrained(device="cpu")
-    asr = WhisperModel("small", device="cpu", compute_type="int8")
+    lazy = {}   # los modelos solo se cargan si hay líneas nuevas
+
+    def load():
+        if not lazy:
+            lazy.update(tts=ChatterboxMultilingualTTS.from_pretrained(device="cpu"), asr=WhisperModel("small", device="cpu", compute_type="int8"))
+        return lazy
 
     def gen(text, who, ex, seed):
+        tts = load()["tts"]
         torch.manual_seed(seed); np.random.seed(seed)
         wav = tts.generate(text, language_id="es", audio_prompt_path=str(REF / f"{who}.wav"),
                            exaggeration=ex, cfg_weight=TT["cfg_weight"], temperature=0.75)
@@ -129,6 +167,7 @@ def main():
         return x
 
     def words_of(x):
+        asr = load()["asr"]
         f = B / "tmp_asr.wav"
         sf.write(str(f), x.astype(np.float32), SR)
         segs, _ = asr.transcribe(str(f), language="es", word_timestamps=True, beam_size=5)
@@ -190,6 +229,10 @@ def main():
         _, x, T = best
         cache.parent.mkdir(exist_ok=True)
         np.save(cache.with_suffix(".npy"), x); cache.with_suffix(".json").write_text(json.dumps([list(t) for t in T]))
+        if S.get("tight"):
+            x, T = tighten(x, T, SR, *S["tight"])
+        if TT.get("level"):   # mismo volumen de voz en todas las líneas
+            f = x[:len(x) // 960 * 960].reshape(-1, 960); r = np.sqrt((f ** 2).mean(1)); x = x * TT["level"] / np.sqrt((r[r > r.max() * .15] ** 2).mean())
         d = len(x) / SR
         lines.append({"i": i, "who": line["who"], "text": line["text"], "start": round(t, 3), "end": round(t + d, 3),
                       "words": [{"w": w, "s": round(t + s, 3), "e": round(t + e, 3)} for w, (s, e) in zip(tokens, T)]})
