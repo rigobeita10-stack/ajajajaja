@@ -6,11 +6,11 @@ Estructura: gancho con ritmo -> motor (sube) -> DROP en "explota" -> eficiencia 
 diésel (misterio, sin batería) -> pregunta (subida) -> DROP en "Gasotica" -> promo y redes ->
 sting del logo (subida + golpe + acorde final).
 """
-import json, subprocess
+import json, os, subprocess
 from pathlib import Path
 import numpy as np
 
-P = Path(__file__).parent
+P = Path(os.environ.get("MV_ROOT", Path(__file__).parent))
 C = json.loads((P / "build" / "cues.json").read_text())
 SR = 48000
 DUR = C["duration"]

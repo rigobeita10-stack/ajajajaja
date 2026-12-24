@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Render 3D completo, 4 procesos de 1 hilo. Se puede cortar y retomar: solo hace los cuadros que falten.
-cd "$(dirname "$0")/bl"; O=../build/frames; mkdir -p $O; N=${N:-4}
-for i in $(seq 0 $((N-1))); do nice -n 5 /root/bl-venv/bin/python render.py --out $O --part $i/$N --threads 1 > ../build/r$i.log 2>&1 & done; wait
-echo "$(ls $O/*.jpg | grep -vc tmp) cuadros"
+# Render 3D completo (un proceso con todos los núcleos: ~3,5-4 s por cuadro en 4 núcleos).
+# Se puede cortar y retomar: solo hace los cuadros que falten.
+cd "$(dirname "$0")/bl"; O=../build/frames; mkdir -p $O
+/root/bl-venv/bin/python render.py --out $O > ../build/render.log 2>&1; r=$?
+echo "salida $r · $(ls $O/?????.jpg | wc -l) cuadros"; exit $r

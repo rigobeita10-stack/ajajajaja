@@ -46,7 +46,7 @@ def shakeit(id_, t, a=12): A(f'tl.fromTo("#{id_}", {{x:0}}, {{x:{a}, duration:.0
 
 
 # ---------------------------------------------------------------- 0-3 · gancho
-words("hk", [("¿SABÍAS", 0, ""), ("CÓMO", 0, ""), "\n", ("FUNCIONA", 0, ""), ("EL", W(0, "el"), ""), ("MOTOR", W(0, "motor") - .05, "y"), "\n", ("DE", W(0, "de") - .05, ""), ("TU", W(0, "un") - .05, ""), ("AUTO?", W(0, "auto") - .05, "y")], S(1) - .10, 150, "big", True)
+words("hk", [("¿SABÍAS", 0, ""), ("CÓMO", 0, ""), "\n", ("FUNCIONA", 0, ""), ("EL", W(0, "el"), ""), ("MOTOR", W(0, "motor") - .05, "y"), "\n", ("DE", W(0, "de") - .05, ""), ("TU", W(0, "un") - .05, ""), ("AUTO?", W(0, "auto") - .05, "y")], S(1) - .10, 145, "big hk", True)
 cue(.02, "boom", .5); [cue(W(0, w) - .05, "pop", .6) for w in ("motor", "auto")]
 for k, (x, y, r, s) in enumerate(((90, 300, -16, 190), (470, 150, 6, 240), (850, 320, 18, 170))):
     el(f"q{k}", S(1) + .10 + k * .16, S(2) - .10, "?", "qm", f"left:{x}px;top:{y}px;font-size:{s}px", "pop", r); cue(S(1) + .10 + k * .16, "pop", .5)
@@ -72,7 +72,7 @@ import importlib
 CZ, R, LR, DECK = 2.45, 1.30, 3.60, 8.41
 def pin(t):
     a = math.radians(T.theta(t)); return CZ + R * math.cos(a) + math.sqrt(LR * LR - (R * math.sin(a)) ** 2)
-label("t_p", W(5, "pistones") - .05, E(5) + .02, "PISTÓN", 40, 700, lambda t: (-1.05, -.35, pin(t) + .35), "r")
+label("t_p", W(5, "pistones") - .05, E(5) + .02, "PISTÓN", 40, 700, lambda t: (-1.05, -.35, pin(t) + .12), "r")
 label("t_a", W(6, "aire") - .05, E(6) + .06, "AIRE + GASOLINA", 40, 400, lambda t: (-1.0, -.05, DECK + .62), "b", "sky")
 el("x10", W(7, "diez") - .05, E(7) + .06, "<b>10×</b><small>MÁS CHICO</small>", "bdg", "left:690px;top:370px;background:#7f8cff", "slam", 4); cue(W(7, "diez") - .05, "boom", .45)
 label("t_b", W(8, "bujia") - .02, W(8, "mezcla"), "BUJÍA", 740, 420, lambda t: (.12, -.1, DECK + 1.25), "l", "yel")
@@ -86,7 +86,7 @@ label("t_g", W(10, "gases") - .04, E(10) + .04, "GASES", 790, 640, lambda t: (4.
 for w, k in (("chupa", "hiss"), ("aprieta", "thump"), ("explota", "boom"), ("sopla", "puff")): cue(W(11, w), k, .8)
 cue(W(6, "chupa"), "hiss", 1.1); cue(W(6, "baja"), "hiss", 1.); cue(W(7, "sube"), "riser", .5); cue(E(7) - .2, "thump", .8)
 # ---------------------------------------------------------------- cigüeñal / bici
-label("t_c", W(12, "ciguenal") + .55, W(12, "como") - .02, "CIGÜEÑAL", 620, 1190, lambda t: (0, 2.1, CZ - .1), "t", "yel")
+label("t_c", W(12, "ciguenal") + .55, W(12, "como") - .02, "CIGÜEÑAL", 395, 985, lambda t: (0, -.75, CZ), "b", "yel")
 def bike():
     whl = lambda i, x: f'<g id="{i}" ><circle cx="{x}" cy="150" r="68" fill="none" stroke="#fff" stroke-width="13"/>' + "".join(f'<line x1="{x}" y1="150" x2="{x + 62 * math.cos(a):.1f}" y2="{150 + 62 * math.sin(a):.1f}" stroke="#fff" stroke-width="4"/>' for a in [math.pi * j / 4 for j in range(8)]) + '</g>'
     return (f'<svg viewBox="0 0 430 235" width="560" height="306" style="overflow:visible;filter:drop-shadow(0 8px 0 rgba(0,0,0,.45))">{whl("bw0", 80)}{whl("bw1", 350)}'
@@ -96,10 +96,10 @@ el("bk", W(12, "como") - .02, S(13) - .06, bike(), "ctr", "top:180px", "pop", 0)
 A(f'tl.fromTo("#bw0", {{rotation:0, svgOrigin:"80 150"}}, {{rotation:540, svgOrigin:"80 150", duration:1.9, ease:"none"}}, {W(12, "como"):.3f}); tl.fromTo("#bw1", {{rotation:0, svgOrigin:"350 150"}}, {{rotation:540, svgOrigin:"350 150", duration:1.9, ease:"none"}}, {W(12, "como"):.3f}); tl.fromTo("#bpd", {{rotation:0, svgOrigin:"205 150"}}, {{rotation:400, svgOrigin:"205 150", duration:1.9, ease:"none"}}, {W(12, "como"):.3f});')
 words("gi", [("SUBE", W(12, "sube") - .05, ""), ("Y", W(12, "y", 1) - .03, ""), ("BAJA", W(12, "baja") - .05, ""), "\n", ("→ GIRO", W(12, "giro") - .05, "y")], W(12, "como") - .04, 170, "big sm"); cue(W(12, "giro") - .05, "whoosh")
 # ---------------------------------------------------------------- eficiencia
-words("ef", [("DE", S(13) + .05, ""), ("CADA", S(13) + .1, ""), ("10", S(13) + .18, "y"), ("GOTAS…", S(13) + .26, "y")], W(14, "treinta") - .12, 200, "big sm")
+words("ef", [("DE", S(13) + .05, ""), ("CADA", S(13) + .1, ""), ("10", S(13) + .18, "y"), ("GOTAS…", S(13) + .26, "y")], W(14, "treinta") - .12, 190, "big xs")
 for k in range(10): cue(W(13, "gasolina") - .1 + k * .045, "plop", .45)
-el("p3", W(14, "treinta") - .08, S(15) - .06, "<b>30 %</b><small>MOVIMIENTO</small>", "bdg", f"left:70px;top:165px;background:{BLUE};color:#fff", "slam", -3); cue(W(14, "treinta") - .08, "slot", 1.4)
-el("p7", W(14, "resto") - .04, S(15) - .06, "<b>70 %</b><small>PURO CALOR</small>", "bdg", f"left:575px;top:165px;background:{ORANGE};color:#fff", "slam", 3); cue(W(14, "resto") - .04, "slot", 1.4); cue(W(14, "resto"), "puff", 1.)
+el("p3", W(14, "treinta") - .08, S(15) - .06, "<b>30 %</b><small>MOVIMIENTO</small>", "bdg", f"left:95px;top:128px;background:{BLUE};color:#fff", "slam", -3); cue(W(14, "treinta") - .08, "slot", 1.4)
+el("p7", W(14, "resto") - .04, S(15) - .06, "<b>70 %</b><small>PURO CALOR</small>", "bdg", f"left:575px;top:128px;background:{ORANGE};color:#fff", "slam", 3); cue(W(14, "resto") - .04, "slot", 1.4); cue(W(14, "resto"), "puff", 1.)
 el("se", S(15) - .02, E(15) + .10, "¿¡SOLO ESO!?", "comic ctr", "top:200px;font-size:150px", "slam", -4); shakeit("se", W(15, "eso"), 12); cue(S(15), "boom", .5)
 # ---------------------------------------------------------------- diésel
 words("di", [("¿Y", S(16) + .02, ""), ("LOS", S(16) + .1, ""), ("DIÉSEL?", W(16, "diesel") - .05, "y")], W(16, "bujia") - .06, 200)
@@ -113,13 +113,13 @@ A(f'tl.set("#cmt", {{textContent:""}}, 0);')
 # ---------------------------------------------------------------- pregunta -> Gasotica
 words("dn", [("¿Y", W(17, "y") - .03, ""), ("DÓNDE", W(17, "donde") - .05, "y"), "\n", ("LO", W(17, "lo") - .03, ""), ("ATIENDEN?", W(17, "atienden") - .05, "")], S(18) - .08, 170); cue(S(18) - .85, "riser", 1.2)
 cue(W(18, "gasotica") - .1, "boom", 1.1); cue(W(18, "gasotica") - .05, "sparkle", 1.2)
-el("at", W(18, "mejor") - .08, T.T_TRUCK - .14, '<span class="st">★★★★★</span>LA MEJOR ATENCIÓN', "chip ctr", "top:200px", "pop"); [cue(W(18, "mejor") - .05 + k * .07, "tick", .8) for k in range(5)]
+el("at", W(18, "mejor") - .08, W(19, "participas") - .06, '<span class="st">★★★★★</span>LA MEJOR ATENCIÓN', "chip ctr", "top:160px", "pop"); [cue(W(18, "mejor") - .05 + k * .07, "tick", .8) for k in range(5)]
 el("pt", W(19, "participas") - .05, S(20) - .08, "PARTICIPA POR", "kick ctr", "top:140px", "pop"); cue(W(19, "participas") - .05, "pop")
 el("dm", T.T_TRUCK + .02, S(20) - .08, '<b>2 ISUZU D-MAX</b><em id="yr">2027</em>', "prize ctr", "top:222px", "slam", -1); cue(T.T_TRUCK - .05, "whoosh", 1.6); cue(T.T_TRUCK + .55, "thump", 1.2); cue(T.T_TRUCK + .1, "boom", .5)
 A(f'tl.fromTo("#yr", {{scale:0, rotation:-30}}, {{scale:1, rotation:7, duration:.4, ease:"back.out(2.6)"}}, {W(19, "dos", 1) - .06:.3f});'); cue(W(19, "dos", 1) - .06, "slot", 1.4)
 el("mp", W(19, "muchos") - .06, S(20) - .08, "+ MUCHOS PREMIOS MÁS", "chip red ctr", "top:408px", "pop", 1); cue(W(19, "muchos") - .06, "pop", 1.2); cue(W(19, "muchos"), "sparkle", 1.3)
 for k in range(4): cue(W(19, "muchos") + .30 + k * .10, "thump", .7)
-el("fn", W(19, "isuzu") - .05, S(20) - .08, "*Imágenes ilustrativas. Aplican condiciones: consulta el reglamento<br>de la promoción en tu estación Gasotica.", "fine ctr", "top:1318px", "up")
+el("fn", W(19, "isuzu") - .05, S(20) - .08, "*Imágenes ilustrativas. Aplican condiciones: consulta el reglamento<br>de la promoción en tu estación Gasotica.", "fine ctr", "top:1282px", "up")
 el("d2", S(20) - .02, W(20, "ya") - .06, "¿¡DOS!?", "comic ctr", "top:170px;font-size:235px", "slam", -4); shakeit("d2", S(20) + .1, 14); cue(S(20), "boom", .6)
 el("vy", W(20, "ya") - .04, S(21) - .08, "¡YA VOY!", "comic ctr", "top:150px;font-size:215px", "slam", 3); cue(W(20, "ya") - .04, "sparkle", 1.); cue(W(20, "ya"), "swipe")
 # ---------------------------------------------------------------- síguenos
@@ -140,7 +140,7 @@ cue(t, "whoosh"); cue(t + .25, "pop"); cue(t + .3, "swipe", .8); cue(t + .62, "w
 cue(t + 1.98, "boom", 1.2); cue(t + 2.45, "sparkle", 1.2); cue(t + 2.7, "chime", 1.)
 el("hd", t + 2.55, DUR + .1, f'{fb_icon(78)}{ig_icon(78)}<b>@gasotica</b>', "hnd ctr", "top:1435px", "up", out=0)
 H.append('<div id="prog"></div>'); A(f'tl.fromTo("#prog", {{scaleX:0}}, {{scaleX:1, duration:{DUR:.3f}, ease:"none"}}, 0);')
-SH = [(0, .8), (T.T_HALL, .45), (S(13) - .06, .8), (S(16) - .05, .45), (S(17) - .05, .8), (S(18) - .06, .30), (T.T_LOGO, 0)]
+SH = [(0, .8), (T.T_HALL, .45), (S(13) - .06, .8), (S(16) - .05, .45), (S(17) - .05, .8), (S(18) - .06, .30), (T.T_TRUCK, .5), (S(21) - .05, .75), (T.T_LOGO, 0)]
 H.insert(0, '<div id="shade"></div>'); [A(f'tl.set("#shade", {{opacity:{o}}}, {t:.3f});') for t, o in SH]
 for k, (t0, *_r) in enumerate(T.SHOTS):
     if k in (6, 10, 11, 16, 18, 21): cue(t0 - .12, "whoosh", .8)
@@ -156,7 +156,7 @@ html, body {{ width:1080px; height:1920px; overflow:hidden; background:transpare
 #shade {{ position:absolute; left:0; top:0; width:1080px; height:760px; background:linear-gradient(180deg, rgba(5,14,38,.85), rgba(5,14,38,.55) 45%, rgba(5,14,38,0)); }}
 #prog {{ position:absolute; left:0; top:0; width:1080px; height:10px; background:{YEL}; transform-origin:0 50%; }}
 .flash {{ left:0; top:0; }} .flash > .ei {{ width:1080px; height:1920px; background:#fff; opacity:0; }} #fl1 {{ background:none !important; }} #fl1i {{ background:#fff3c4; }}
-.big {{ font-size:122px; line-height:1.02; letter-spacing:-.025em; }} .big.sm {{ font-size:108px; }} .w {{ display:inline-block; {st(NAVY, 20)}; filter:drop-shadow(0 9px 0 rgba(0,0,0,.45)); }}
+.big {{ font-size:122px; line-height:1.02; letter-spacing:-.025em; }} .big.sm {{ font-size:108px; }} .big.xs {{ font-size:96px; }} .big.hk {{ font-size:104px; white-space:nowrap; }} .w {{ display:inline-block; margin:0 .035em; {st(NAVY, 20)}; filter:drop-shadow(0 9px 0 rgba(0,0,0,.45)); }}
 .y {{ color:{YEL}; }} .r {{ color:#ff5a45; }}
 .comic {{ line-height:1; letter-spacing:-.03em; white-space:nowrap; color:{YEL}; {st(RED, 30)}; filter:drop-shadow(0 13px 0 rgba(0,0,0,.45)); }} .comic.hot {{ color:#fff; {st("#ff5a00", 28)}; }}
 .qm {{ line-height:1; color:{YEL}; {st(NAVY, 22)}; filter:drop-shadow(0 9px 0 rgba(0,0,0,.45)); }}
@@ -168,11 +168,11 @@ html, body {{ width:1080px; height:1920px; overflow:hidden; background:transpare
 .sf b {{ display:block; font-size:45px; letter-spacing:-.03em; }} .sf small {{ display:block; font-size:25px; margin-top:7px; }}
 .tag > .ei {{ background:#fff; color:{NAVY}; font-size:46px; line-height:1; padding:16px 26px 18px; border-radius:20px; border:6px solid {NAVY}; box-shadow:0 9px 0 rgba(0,0,0,.4); white-space:nowrap; }}
 .tag.yel > .ei {{ background:{YEL}; }} .tag.sky > .ei {{ background:{SKY}; }} .tag.gry > .ei {{ background:#c9d2e0; }} .ld {{ position:absolute; left:0; top:0; }}
-.bdg > .ei {{ border:7px solid #fff; border-radius:32px; padding:16px 34px 20px; text-align:center; line-height:1; color:#fff; background:inherit; box-shadow:0 13px 0 rgba(0,0,0,.42); white-space:nowrap; }} .bdg {{ border-radius:32px; }}
-.bdg b {{ display:block; font-size:140px; letter-spacing:-.05em; }} .bdg small {{ display:block; font-size:47px; margin-top:6px; }}
+.bdg > .ei {{ border:7px solid #fff; border-radius:32px; padding:10px 32px 15px; text-align:center; line-height:1; color:#fff; background:inherit; box-shadow:0 13px 0 rgba(0,0,0,.42); white-space:nowrap; }} .bdg {{ border-radius:32px; }}
+.bdg b {{ display:block; font-size:118px; letter-spacing:-.05em; }} .bdg small {{ display:block; font-size:43px; margin-top:4px; }}
 .kick > .ei {{ background:#fff; color:{NAVY}; font-size:52px; line-height:1; padding:12px 34px 15px; border-radius:99px; }}
 .prize > .ei {{ position:relative; background:{YEL}; color:{NAVY}; border:8px solid {NAVY}; border-radius:34px; padding:10px 34px 20px; line-height:1; box-shadow:0 14px 0 rgba(0,0,0,.42); white-space:nowrap; }}
-.prize b {{ font-size:112px; letter-spacing:-.045em; }} .prize em {{ position:absolute; right:-26px; bottom:-52px; font-style:normal; font-size:72px; color:#fff; background:{RED}; border:7px solid #fff; border-radius:20px; padding:3px 20px 9px; z-index:3; }}
+.prize b {{ word-spacing:.12em; font-size:108px; letter-spacing:-.045em; }} .prize em {{ position:absolute; right:-26px; bottom:-52px; font-style:normal; font-size:72px; color:#fff; background:{RED}; border:7px solid #fff; border-radius:20px; padding:3px 20px 9px; z-index:3; }}
 .chip > .ei {{ background:#fff; color:{NAVY}; font-size:64px; line-height:1; padding:22px 38px 26px; border-radius:34px; box-shadow:0 12px 0 rgba(0,0,0,.4); white-space:nowrap; }} .chip .st {{ display:block; color:#ffb400; font-size:70px; letter-spacing:.06em; margin-bottom:8px; }}
 .chip.red > .ei {{ background:{RED}; color:#fff; font-size:56px; padding:16px 34px 20px; }}
 .fine {{ font-family:"Inter", sans-serif; font-weight:700; font-size:26px; line-height:1.3; }} .fine > .ei {{ background:rgba(5,14,38,.72); padding:10px 22px; border-radius:14px; }}
@@ -218,9 +218,13 @@ for l in L:
         n = len([x for x in say.split() if norm(x)])
         if n: toks.append((tok, l["words"][wi]["s"], l["words"][wi + n - 1]["e"])); wi += n
     assert wi == len(l["words"]), l["text"]
-    G, cur = [], []
+    G, cur = [], []; STOP = set('a de un una el la lo los las en y e que te se su tu mi por con como al mas'.split())
     for k, tk in enumerate(toks):
-        if cur and (len(cur) >= 3 or sum(len(x[0]) + 1 for x in cur) + len(tk[0]) > 16): G.append(cur); cur = []
+        n = sum(len(x[0]) + 1 for x in cur) + len(tk[0])
+        if cur and (n > 17 or (len(cur) >= 3 and n > 14)):
+            carry = []
+            while len(cur) > 1 and norm(cur[-1][0]) in STOP and not all(norm(x[0]) in STOP for x in cur): carry.insert(0, cur.pop())   # no dejar "a", "de", "un"... colgando
+            G.append(cur); cur = carry
         cur.append(tk)
         if re.search(r"[,.:;?!…]$", tk[0]) or k == len(toks) - 1: G.append(cur); cur = []
     for n, g in enumerate(G):
