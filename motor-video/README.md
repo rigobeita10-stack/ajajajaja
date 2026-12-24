@@ -1,12 +1,40 @@
 # "¿Sabías cómo funciona el motor a combustión de un auto?" · video vertical (9:16, 93 s)
 
-Resultado: `renders/motor-gasotica.mp4` · portada: `renders/portada.jpg`
+Resultado (v2): `renders/motor-gasotica.mp4` · portada: `renders/portada.jpg`
 
 Diálogo estilo TikTok entre un **mecánico** y una **clienta** en 3D (cabeza blanca redonda, ojos grandes,
 cejas gruesas, contorno oscuro), con voces naturales y la pregunta como gancho al inicio,
 el motor de cuatro tiempos explicado con cuatro palabras (**chupa, aprieta, explota, sopla**) y un
 cierre de Gasotica: la mejor atención, la promoción de **dos Isuzu D-Max 2027**, invitación a seguir
 @gasotica en Facebook e Instagram y el logo animado.
+
+## Versión 3 (mejorada, 87 s)
+Resultado: `v3/renders/motor-gasotica-v3.mp4` · portada: `v3/renders/portada-v3.jpg`.
+La versión anterior queda intacta en `renders/` para poder compararlas; lo que sigue después de esta sección la describe a ella.
+
+| | v2 (`renders/`) | v3 (`v3/renders/`) |
+|---|---|---|
+| Motor | Dibujo 2D en corte | Modelo 3D completo: pistón, biela, cigüeñal, válvulas con resortes, bujía, fuego y humo |
+| Personajes | Three.js en ventanas sobre fondo 2D | Blender: misma escena que el motor, manos con dedos, cejas, visemas por palabra |
+| Imagen | WebGL por software | Trazado de rayos (Cycles): sombras suaves, reflejos, profundidad de campo |
+| Cámara | Casi fija | 28 planos con movimiento, entra al motor por el capó |
+| Estación, camionetas y logo | Foto, modelos simples y logo 2D | Todo en 3D |
+| Textos | Subtítulos | Subtítulos con la palabra activa en color y etiquetas ancladas a las piezas |
+| Duración | 99 s | 87 s |
+
+| Paso | Archivo |
+|---|---|
+| Personajes, motor, escenarios y utilidades | `v3/bl/chars.py`, `engine.py`, `sets.py`, `lib.py` |
+| Planos, cámara y tiempos | `v3/bl/timeline.py` |
+| Actuación y animación | `v3/bl/stage.py` |
+| Render 3D (2.100 cuadros a 720x1280, unas 2 h 20 min en 4 núcleos; se puede cortar y retomar) | `v3/render3d.sh` |
+| Vista previa de cuadros sueltos | `v3/bl/prev.sh DIR "t1,t2"` |
+| Textos, subtítulos y marcas de efectos | `v3/build_hud.py` |
+| Portada | `v3/cover.sh` |
+| Montaje final (sube a 1080x1920, voz, música y efectos a -14 LUFS) | `v3/final.sh` |
+
+Reconstruir: `v3/render3d.sh && v3/final.sh`. Requiere Blender como módulo de Python en `/root/bl-venv`.
+Si se cambia un plano, borrar solo sus cuadros de `v3/build/frames/` y volver a correr `render3d.sh`.
 
 ## Escenas
 | # | Tiempo | Qué pasa |

@@ -46,7 +46,7 @@ def shakeit(id_, t, a=12): A(f'tl.fromTo("#{id_}", {{x:0}}, {{x:{a}, duration:.0
 
 
 # ---------------------------------------------------------------- 0-3 · gancho
-words("hk", [("¿SABÍAS", 0, ""), ("CÓMO", 0, ""), "\n", ("FUNCIONA", 0, ""), ("EL", W(0, "el"), ""), ("MOTOR", W(0, "motor") - .05, "y"), "\n", ("DE", W(0, "de") - .05, ""), ("TU", W(0, "un") - .05, ""), ("AUTO?", W(0, "auto") - .05, "y")], S(1) - .10, 145, "big hk", True)
+words("hk", [("¿SABÍAS", 0, ""), ("CÓMO", 0, ""), "\n", ("FUNCIONA", 0, ""), ("EL", W(0, "el"), ""), ("MOTOR", W(0, "motor") - .05, "y"), "\n", ("DE", W(0, "de") - .05, ""), ("UN", W(0, "un") - .05, ""), ("AUTO?", W(0, "auto") - .05, "y")], S(1) - .10, 145, "big hk", True)
 cue(.02, "boom", .5); [cue(W(0, w) - .05, "pop", .6) for w in ("motor", "auto")]
 for k, (x, y, r, s) in enumerate(((90, 300, -16, 190), (470, 150, 6, 240), (850, 320, 18, 170))):
     el(f"q{k}", S(1) + .10 + k * .16, S(2) - .10, "?", "qm", f"left:{x}px;top:{y}px;font-size:{s}px", "pop", r); cue(S(1) + .10 + k * .16, "pop", .5)
@@ -117,7 +117,7 @@ el("at", W(18, "mejor") - .08, W(19, "participas") - .06, '<span class="st">★�
 el("pt", W(19, "participas") - .05, S(20) - .08, "PARTICIPA POR", "kick ctr", "top:140px", "pop"); cue(W(19, "participas") - .05, "pop")
 el("dm", T.T_TRUCK + .02, S(20) - .08, '<b>2 ISUZU D-MAX</b><em id="yr">2027</em>', "prize ctr", "top:222px", "slam", -1); cue(T.T_TRUCK - .05, "whoosh", 1.6); cue(T.T_TRUCK + .55, "thump", 1.2); cue(T.T_TRUCK + .1, "boom", .5)
 A(f'tl.fromTo("#yr", {{scale:0, rotation:-30}}, {{scale:1, rotation:7, duration:.4, ease:"back.out(2.6)"}}, {W(19, "dos", 1) - .06:.3f});'); cue(W(19, "dos", 1) - .06, "slot", 1.4)
-el("mp", W(19, "muchos") - .06, S(20) - .08, "+ MUCHOS PREMIOS MÁS", "chip red ctr", "top:408px", "pop", 1); cue(W(19, "muchos") - .06, "pop", 1.2); cue(W(19, "muchos"), "sparkle", 1.3)
+el("mp", W(19, "muchos") - .06, S(20) - .08, "+ MUCHOS PREMIOS MÁS", "chip red ctr", "top:434px", "pop", 1); cue(W(19, "muchos") - .06, "pop", 1.2); cue(W(19, "muchos"), "sparkle", 1.3)
 for k in range(4): cue(W(19, "muchos") + .30 + k * .10, "thump", .7)
 el("fn", W(19, "isuzu") - .05, S(20) - .08, "*Imágenes ilustrativas. Aplican condiciones: consulta el reglamento<br>de la promoción en tu estación Gasotica.", "fine ctr", "top:1282px", "up")
 el("d2", S(20) - .02, W(20, "ya") - .06, "¿¡DOS!?", "comic ctr", "top:170px;font-size:235px", "slam", -4); shakeit("d2", S(20) + .1, 14); cue(S(20), "boom", .6)
@@ -156,7 +156,7 @@ html, body {{ width:1080px; height:1920px; overflow:hidden; background:transpare
 #shade {{ position:absolute; left:0; top:0; width:1080px; height:760px; background:linear-gradient(180deg, rgba(5,14,38,.85), rgba(5,14,38,.55) 45%, rgba(5,14,38,0)); }}
 #prog {{ position:absolute; left:0; top:0; width:1080px; height:10px; background:{YEL}; transform-origin:0 50%; }}
 .flash {{ left:0; top:0; }} .flash > .ei {{ width:1080px; height:1920px; background:#fff; opacity:0; }} #fl1 {{ background:none !important; }} #fl1i {{ background:#fff3c4; }}
-.big {{ font-size:122px; line-height:1.02; letter-spacing:-.025em; }} .big.sm {{ font-size:108px; }} .big.xs {{ font-size:96px; }} .big.hk {{ font-size:104px; white-space:nowrap; }} .w {{ display:inline-block; margin:0 .035em; {st(NAVY, 20)}; filter:drop-shadow(0 9px 0 rgba(0,0,0,.45)); }}
+.big {{ font-size:122px; line-height:1.02; letter-spacing:-.025em; }} .big.sm {{ font-size:108px; }} .big.xs {{ font-size:96px; }} .big.hk {{ font-size:92px; white-space:nowrap; }} .w {{ display:inline-block; margin:0 .035em; {st(NAVY, 20)}; filter:drop-shadow(0 9px 0 rgba(0,0,0,.45)); }}
 .y {{ color:{YEL}; }} .r {{ color:#ff5a45; }}
 .comic {{ line-height:1; letter-spacing:-.03em; white-space:nowrap; color:{YEL}; {st(RED, 30)}; filter:drop-shadow(0 13px 0 rgba(0,0,0,.45)); }} .comic.hot {{ color:#fff; {st("#ff5a00", 28)}; }}
 .qm {{ line-height:1; color:{YEL}; {st(NAVY, 22)}; filter:drop-shadow(0 9px 0 rgba(0,0,0,.45)); }}
@@ -172,7 +172,7 @@ html, body {{ width:1080px; height:1920px; overflow:hidden; background:transpare
 .bdg b {{ display:block; font-size:118px; letter-spacing:-.05em; }} .bdg small {{ display:block; font-size:43px; margin-top:4px; }}
 .kick > .ei {{ background:#fff; color:{NAVY}; font-size:52px; line-height:1; padding:12px 34px 15px; border-radius:99px; }}
 .prize > .ei {{ position:relative; background:{YEL}; color:{NAVY}; border:8px solid {NAVY}; border-radius:34px; padding:10px 34px 20px; line-height:1; box-shadow:0 14px 0 rgba(0,0,0,.42); white-space:nowrap; }}
-.prize b {{ word-spacing:.12em; font-size:108px; letter-spacing:-.045em; }} .prize em {{ position:absolute; right:-26px; bottom:-52px; font-style:normal; font-size:72px; color:#fff; background:{RED}; border:7px solid #fff; border-radius:20px; padding:3px 20px 9px; z-index:3; }}
+.prize b {{ word-spacing:.12em; font-size:108px; letter-spacing:-.045em; }} .prize em {{ position:absolute; right:-30px; bottom:-76px; font-style:normal; font-size:72px; color:#fff; background:{RED}; border:7px solid #fff; border-radius:20px; padding:3px 20px 9px; z-index:3; }}
 .chip > .ei {{ background:#fff; color:{NAVY}; font-size:64px; line-height:1; padding:22px 38px 26px; border-radius:34px; box-shadow:0 12px 0 rgba(0,0,0,.4); white-space:nowrap; }} .chip .st {{ display:block; color:#ffb400; font-size:70px; letter-spacing:.06em; margin-bottom:8px; }}
 .chip.red > .ei {{ background:{RED}; color:#fff; font-size:56px; padding:16px 34px 20px; }}
 .fine {{ font-family:"Inter", sans-serif; font-weight:700; font-size:26px; line-height:1.3; }} .fine > .ei {{ background:rgba(5,14,38,.72); padding:10px 22px; border-radius:14px; }}
