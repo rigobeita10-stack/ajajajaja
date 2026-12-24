@@ -120,7 +120,7 @@ def char_state(who, t, place):
     br, ey, hp, sm, mn, lk, hd = mv(0), mx(1), mx(2), mx(3), mx(4), mv(5), mv(6)
     # parpadeo
     per = 2.6; c = math.floor((t + seed) / per); bt = (t + seed) - c * per - .4 - h01(c * 3 + seed) * 1.7; bl = math.sin(math.pi * bt / .19) if 0 < bt < .19 else 0
-    turn = max(0, math.sin(math.pi * clamp((t - fb[0]) / .22))) if fa[1] != fb[1] else 0      # parpadea al cambiar de ánimo
+    turn = max(0, math.sin(math.pi * clamp((t - fb[0]) / .22))) if fa[1] != fb[1] and fb[0] - T.SHOTS[T.shot_i(t)][0] > .3 else 0      # parpadea al cambiar de ánimo (no en los cortes)
     bl = max(bl, .8 * turn) if ey < 1.12 and hp < .3 else 0
     jump, sq = 0, 0
     for tj, h in JUMP[who]:
@@ -177,7 +177,7 @@ def engine_state(t, skel=False):
         if q < 2.3:
             if ph >= 3: st["gas"] = (GR, .34 * (1 - q) + .02, .35)
             for k in range(46):
-                r = RP[k]; s = q * 2.1 - r[3] * 1.15
+                r = RP[k]; s = q * 2.1 - r[3] * 1.05
                 if s <= 0: continue
                 if s < 1: p = path(EX, s) + np.array([(r[4] - .5), 0, (r[5] - .5)]) * (1.5 * max(0, 1 - s * 7) + .28); z = .75 + .5 * r[1]
                 else:
@@ -185,7 +185,7 @@ def engine_state(t, skel=False):
                 st["smoke"].append((*p, z))
     # chispa: ráfaga larga cuando la nombra, un destello en los demás ciclos
     tc = T.W(8, "chispa") - .06
-    if tc < t < T.T_IGN + .05: st["spark"] = (.55 + .45 * h01(math.floor(t * 24))) * (1 if (t - tc) % .30 < .20 else .0); st["srot"] = math.floor(t * 12) * .9
+    if tc < t < T.T_IGN + .05: st["spark"] = (.55 + .45 * h01(math.floor(t * 24))) * (1 if (t - tc) % .30 < .20 else .0); st["srot"] = math.floor(t * 12)
     elif ph >= 1.93 and ph < 2.12 and t > T.S(11): st["spark"] = 1; st["srot"] = 1.
     return st
 
@@ -283,9 +283,9 @@ class Stage:
         L = "mec" in o and "lift" in o; set_vis(s.X["lift"], L); set_vis(s.X["base"], L); z = (o.get("lift", 0) + .10 * math.sin(t * 1.4)) if L else 1
         if L: x, y = o["mec"][:2]; s.X["lift"].location = (x, y, z); s.X["base"].location = (x, y, .18)
         h = max(z - .5, .05) / 3; an = math.asin(clamp(h / 2.75, 0, .98))
-        for kk, sd, b in s.X["arms"]:
+        for kk, yo, sl, b in s.X["arms"]:
             set_vis(b, L)
-            if L: b.location = (x, y + sd * .5, .34 + h * (kk + .5)); b.rotation_euler = (0, sd * an, 0); b.scale = (1, 1, 1)
+            if L: b.location = (x, y + yo, .34 + h * (kk + .5)); b.rotation_euler = (0, sl * an, 0); b.scale = (1, 1, 1)
         con = bool(o.get("car")); set_vis(s.car, con); bpy.data.objects["car_rod"].hide_render = True
         if con:
             u = clamp((t - W(9, "mueve") + .30) / 1.35); s.car.location = (-13 + 27 * EZ["io"](u) if u < 1 else 14, -7.2, .05 * abs(math.sin(t * 16))); s.car.rotation_euler = (0, 0, math.radians(90))

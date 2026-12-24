@@ -315,7 +315,8 @@ def make_hall(A):
     arms = []
     for k in range(3):
         for sd in (-1, 1):
-            arms.append((k, sd, prim(f"h_la{k}{sd}", "box", dk, None, size=(2.8, .16, .16), bevel=.04, ol=.03)))
+            for sl in (-1, 1):
+                arms.append((k, sd * (1.02 if sl > 0 else .84), sl, prim(f"h_la{k}{sd}{sl}", "box", mat("frame2", "#5d7396", .4, .3), None, size=(2.8, .13, .20), bevel=.04, ol=.03)))
     prim("h_lb", "box", dk, None, (0, 0, .15), size=(3.0, 2.3, .3), bevel=.05, ol=.04).name = "h_lbase"
     area("k", (-9, -14, 15), (0, 0, 6), 5200, 5, "#ffe9cf"); area("r", (12, 9, 14), (0, 0, 6), 4200, 5, "#ff9d4a"); area("r2", (-12, 10, 10), (0, 1, 6), 2600, 5, "#4d8dff"); area("f", (12, -15, 6), (0, 0, 5), 1900, 9, "#b4d0ff")
     return dict(gears=gears, lift=pl, arms=arms, base=bpy.data.objects["h_lbase"])

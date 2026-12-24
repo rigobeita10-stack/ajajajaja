@@ -167,13 +167,15 @@ class Engine:
         s.flame = Swarm("flame", 60, FIRE(), E, .46)
         s.smoke = Swarm("smoke", 46, [mat("smk", "#8b8d98", .9, emit=.05), mat("smk2", "#b4b6c0", .9, emit=.05)], E, .30, ol=.035)
         s.light = point("firelight", (0, -.9, DECK - .8), 0, .5, "#ff8a2a", E)
-        s.spark = empty("spark", E, (0, -.05, DECK + .02)); rs = np.random.default_rng(3); sm = mat("sparkm", "#d8f1ff", .5, emit=30, ecol="#bfe6ff")
-        s.bolts = []
-        for k in range(5):
-            a = np.linspace(0, 1, 6); an = rs.uniform(-2.6, -.5); L = rs.uniform(.35, .75)
-            pts = [(math.cos(an) * L * u + (rs.uniform(-.09, .09) if 0 < u < 1 else 0), -.05, math.sin(an) * L * u + (rs.uniform(-.09, .09) if 0 < u < 1 else 0)) for u in a]
-            s.bolts.append(curve_tube(f"bolt{k}", pts, .028, sm, s.spark, kind="POLY"))
-        s.sball = prim("sball", "ico", sm, s.spark, size=(.12, .12, .12))
+        s.spark = empty("spark", E, (.05, -.16, DECK + .22)); rs = np.random.default_rng(8)
+        wm, bm = mat("sparkw", "#000000", 1., emit=1.4, ecol="#f4fdff"), mat("sparkb", "#000000", 1., emit=1.1, ecol="#19b4ff"); s.bolts = []
+        for v in range(3):                      # 3 destellos en estrella que se alternan (blanco con borde celeste)
+            g = empty(f"boltg{v}", s.spark); s.bolts.append(g); n = 9; r = [rs.uniform(.50, .78) if i % 2 else rs.uniform(.36, .52) for i in range(n)]; a0 = v * .23
+            for nm, y, k, ri, m_ in (("w", -.12, .72, .13, wm), ("b", -.06, 1., .22, bm)):
+                P_ = [(0, y, 0)]
+                for i in range(n):
+                    a1, a2 = a0 + 2 * math.pi * i / n, a0 + 2 * math.pi * (i + .5) / n; P_ += [(r[i] * k * math.cos(a1), y, r[i] * k * math.sin(a1)), (ri * math.cos(a2), y, ri * math.sin(a2))]
+                obj(f"bolt{v}{nm}", mesh(f"bolt{v}{nm}", P_, [(0, 1 + i, 1 + (i + 1) % (2 * n)) for i in range(2 * n)], m_, False), g)
 
     # ------------------------------------------------------------------ estado
     def apply(s, S):
@@ -190,7 +192,7 @@ class Engine:
         col, a, em = S["gas"]; s.gas.location.z = top; s.gas.scale = (1, 1, max(z1 - top, .02)); set_vis(s.gas, a > .01)
         s.gm["col"].default_value = (*col, 1); s.gm["a"].default_value = a; s.gm["em"].default_value = (*col, 1); s.gm["es"].default_value = em
         f = S["fire"]; s.light.data.energy = 2600 * f * (s.root.scale[0] ** 2); s.light.location.z = (top + z1) / 2
-        sp = S["spark"]; set_vis(s.spark, sp > .02); s.spark.scale = (.4 + 1.1 * sp,) * 3; s.spark.rotation_euler = (0, S.get("srot", 0), 0)
+        sp = S["spark"]; set_vis(s.spark, sp > .02); s.spark.scale = (.4 + 1.1 * sp,) * 3; v = int(S.get("srot", 0)) % 3; [set_vis(g, sp > .02 and i == v) for i, g in enumerate(s.bolts)]
         s.parts.set(S["mix"]); s.flame.set(S["flame"]); s.smoke.set(S["smoke"])
         s.rear.location = (0, 0, S.get("lift", 0)); set_vis(s.rear, S.get("lift", 0) < 13)
         return top
